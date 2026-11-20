@@ -4,19 +4,28 @@ A vendor-neutral set of roles, skills, rules and guardrails that drives an AI as
 
 ## Quick start
 
+Put the .NET source in this repository (any top-level folder; it is detected), then run one command from the repository root:
+
 ```bash
-# 1. Generate the setup into the project that holds (or will hold) the .NET source and the Java output
-node tools/scaffold.mjs --out ../my-migration --target claude,copilot
-
-# 2. Put the .NET source at <project>/dotnet (or pass --dotnet-src <path>)
-
-# 3. Open the project in Claude Code or Copilot (agent mode) and run:
-#    /migration-orchestrator
+npm run setup
 ```
 
-Options: `--target claude|copilot|all`, `--workspace <name>` (default `migration`), `--dotnet-src <path>` (default `dotnet`), `--java-out <path>` (default `java`), `--dry-run`, `--list`, `--validate`.
+That generates the setup for **both** Claude Code and GitHub Copilot, and creates the `migration/` workspace. Then open the folder in Claude Code (or Copilot agent mode) and run `/migration-orchestrator`, or run the stage skills one by one starting with `/migration-00-intake`.
 
-Re-running the scaffold is safe. Generated files are refreshed from `core/`. These are never overwritten: `migration/config.json`, `migration/state.json`, stage artifacts and `.claude/settings.json`. `CLAUDE.md` and `.github/copilot-instructions.md` are only edited inside a marked block.
+The command is `node tools/scaffold.mjs` with these defaults, all overridable:
+
+| Option | Default |
+|---|---|
+| `--out <dir>` | current directory |
+| `--target claude\|copilot\|all` (comma-separated list allowed) | `all` |
+| `--dotnet-src <path>` | auto-detected top-level folder with a `.sln`, `.slnx` or project file; `dotnet` if none; error if several |
+| `--workspace <name>` | `migration` |
+| `--java-out <path>` | `java` |
+| `--dry-run` | off (preview without writing) |
+
+Examples: `npm run setup -- --target claude`, `npm run setup -- --dry-run`, `node tools/scaffold.mjs --out ../other-project`.
+
+Re-running is safe. Generated files are refreshed from `core/`. These are never overwritten: `migration/config.json`, `migration/state.json`, stage artifacts and `.claude/settings.json`. `CLAUDE.md` and `.github/copilot-instructions.md` are only edited inside a marked block.
 
 Requirements: Node 20+. No dependencies. Run `npm test` to test the scaffolder and `npm run validate` to check `core/`.
 
