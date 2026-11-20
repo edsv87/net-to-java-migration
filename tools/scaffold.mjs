@@ -5,21 +5,23 @@ import { parseArgs } from 'node:util';
 import { loadCore, validateCore } from './lib/core.mjs';
 import { buildWorkspace } from './lib/workspace.mjs';
 import { applyFiles } from './lib/writer.mjs';
+import { detectDotnetSources } from './lib/detect.mjs';
 import { claude } from './adapters/claude.mjs';
 import { copilot } from './adapters/copilot.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ADAPTERS = { claude, copilot };
 
-const HELP = `Usage: node tools/scaffold.mjs --out <dir> --target <list> [options]
+const HELP = `Usage: node tools/scaffold.mjs [options]        (or: npm run setup)
 
 Generates the migration setup for the chosen AI tools from the vendor-neutral definitions in core/.
+With no options it sets up every target in the current directory and detects the .NET source folder.
 
 Options:
-  --out <dir>          Project directory to generate into (required unless --validate or --list)
-  --target <list>      Comma-separated targets: ${Object.keys(ADAPTERS).join(', ')}, or "all"
+  --out <dir>          Project directory to generate into (default: current directory)
+  --target <list>      Comma-separated targets: ${Object.keys(ADAPTERS).join(', ')}, or "all" (default: all)
   --workspace <name>   Workspace folder for migration artifacts (default: migration)
-  --dotnet-src <path>  .NET source path, relative to --out (default: dotnet)
+  --dotnet-src <path>  .NET source path, relative to --out (default: auto-detected, else "dotnet")
   --java-out <path>    Java project path, relative to --out (default: java)
   --dry-run            Show what would change without writing
   --validate           Validate core/ and exit
@@ -36,13 +38,24 @@ function fail(msg) {
   process.exit(1);
 }
 
+async function resolveDotnetSource(outDir, workspace) {
+  const found = await detectDotnetSources(outDir, { workspace });
+  if (found.length === 1) {
+    console.log(`Detected .NET source: ${found[0]}/`);
+    return found[0];
+  }
+  if (found.length > 1) fail(`several .NET folders found (${found.join(', ')}); choose one with --dotnet-src <path>`);
+  console.log('No .NET project detected; using "dotnet" as the source path. Change it with --dotnet-src, or edit migration/config.json.');
+  return 'dotnet';
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
       out: { type: 'string' },
       target: { type: 'string' },
       workspace: { type: 'string', default: 'migration' },
-      'dotnet-src': { type: 'string', default: 'dotnet' },
+      'dotnet-src': { type: 'string' },
       'java-out': { type: 'string', default: 'java' },
       'dry-run': { type: 'boolean', default: false },
       validate: { type: 'boolean', default: false },
@@ -64,16 +77,15 @@ async function main() {
     return console.log(`core/ is valid: ${core.skills.length} skills, ${core.roles.length} roles, ${core.rules.length} rules, ${core.guardrails.length} guardrails, ${core.pipeline.stages.length} stages.`);
   }
 
-  if (!values.out) fail('--out is required (see --help)');
-  if (!values.target) fail('--target is required (see --help)');
-  const targets = values.target === 'all' ? Object.keys(ADAPTERS) : values.target.split(',').map((t) => t.trim()).filter(Boolean);
+  const target = values.target ?? 'all';
+  const targets = target === 'all' ? Object.keys(ADAPTERS) : target.split(',').map((t) => t.trim()).filter(Boolean);
   for (const t of targets) if (!ADAPTERS[t]) fail(`unknown target "${t}". Available: ${Object.keys(ADAPTERS).join(', ')}`);
   if (!/^[A-Za-z0-9._-]+$/.test(values.workspace)) fail('--workspace must be a simple folder name');
 
-  const outDir = path.resolve(values.out);
-  if (outDir === ROOT) fail('--out must not be this repository; choose the migration project directory');
+  const outDir = path.resolve(values.out ?? '.');
+  const dotnetSource = values['dotnet-src'] ?? (await resolveDotnetSource(outDir, values.workspace));
 
-  const ctx = { workspace: values.workspace, dotnetSource: values['dotnet-src'], javaTarget: values['java-out'] };
+  const ctx = { workspace: values.workspace, dotnetSource, javaTarget: values['java-out'] };
   const files = [...buildWorkspace(core, ctx), ...targets.flatMap((t) => ADAPTERS[t].build(core, ctx))];
   const report = await applyFiles(files, outDir, { dryRun: values['dry-run'] });
 

@@ -11,7 +11,8 @@ import { upsertBlock, BLOCK_BEGIN } from './lib/writer.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = path.join(ROOT, 'tools', 'scaffold.mjs');
-const run = (...args) => execFileSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+const run = (...args) => execFileSync(process.execPath, [CLI, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const runIn = (cwd, ...args) => execFileSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const exists = (p) => fs.access(p).then(() => true, () => false);
 const tmp = () => fs.mkdtemp(path.join(os.tmpdir(), 'n2j-'));
 
@@ -112,5 +113,36 @@ test('dry run writes nothing; bad input is rejected', async () => {
   run('--out', out, '--target', 'claude', '--dry-run');
   assert.deepEqual(await fs.readdir(out), []);
   assert.throws(() => run('--out', out, '--target', 'nope'), /unknown target/);
-  assert.throws(() => run('--out', ROOT, '--target', 'claude'), /must not be this repository/);
+});
+
+test('no arguments: sets up all targets in the current directory and detects the .NET source', async () => {
+  const cwd = await tmp();
+  await fs.mkdir(path.join(cwd, 'source/MyApp'), { recursive: true });
+  await fs.writeFile(path.join(cwd, 'source/MyApp.slnx'), '<Solution/>');
+  const output = runIn(cwd);
+  assert.match(output, /Detected \.NET source: source\//);
+  assert.ok(await exists(path.join(cwd, 'CLAUDE.md')));
+  assert.ok(await exists(path.join(cwd, '.github/copilot-instructions.md')));
+  const config = JSON.parse(await fs.readFile(path.join(cwd, 'migration/config.json'), 'utf8'));
+  assert.equal(config.paths.dotnetSource, 'source');
+  const settings = JSON.parse(await fs.readFile(path.join(cwd, '.claude/settings.json'), 'utf8'));
+  assert.ok(settings.permissions.deny.includes('Edit(./source/**)'));
+});
+
+test('source detection: nested project, none found, and ambiguity', async () => {
+  const none = await tmp();
+  assert.match(runIn(none), /No \.NET project detected/);
+
+  const nested = await tmp();
+  await fs.mkdir(path.join(nested, 'src/Api'), { recursive: true });
+  await fs.writeFile(path.join(nested, 'src/Api/Api.csproj'), '<Project/>');
+  assert.match(runIn(nested, '--target', 'claude'), /Detected \.NET source: src\//);
+
+  const many = await tmp();
+  for (const d of ['a', 'b']) {
+    await fs.mkdir(path.join(many, d), { recursive: true });
+    await fs.writeFile(path.join(many, d, `${d}.sln`), '');
+  }
+  assert.throws(() => runIn(many), /several \.NET folders found \(a, b\)/);
+  assert.match(runIn(many, '--dotnet-src', 'a', '--target', 'claude'), /Targets: claude/);
 });
