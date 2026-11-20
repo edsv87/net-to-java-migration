@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "description": "Vendor-neutral definition of the .NET to Java migration pipeline. Stage ids are stable; skills, roles and outputs are referenced by name.",
+  "stages": [
+    {
+      "id": "00",
+      "name": "intake",
+      "dir": "00-intake",
+      "title": "Intake and scoping",
+      "skill": "migration-00-intake",
+      "role": "technical-lead",
+      "supportingRoles": [
+        "business-analyst",
+        "solutions-architect"
+      ],
+      "optional": false,
+      "scope": "project",
+      "inputs": [
+        "dotnet source tree"
+      ],
+      "outputs": [
+        "00-intake/intake.md",
+        "config.json"
+      ],
+      "exit": "Source location, target constraints, architecture mode and optional-stage choices are confirmed by a human and recorded in config.json."
+    },
+    {
+      "id": "01",
+      "name": "discovery",
+      "dir": "01-discovery",
+      "title": "Codebase discovery",
+      "skill": "migration-01-discovery",
+      "role": "technical-lead",
+      "supportingRoles": [],
+      "optional": false,
+      "scope": "project",
+      "inputs": [
+        "dotnet source tree",
+        "00-intake/intake.md"
+      ],
+      "outputs": [
+        "01-discovery/codebase-map.md"
+      ],
+      "exit": "Every project, entry point, data store, external dependency and unsupported technology is mapped, and the code is split into work units sized for inventory extraction."
+    },
+    {
+      "id": "02",
+      "name": "feature-inventory",
+      "dir": "02-inventory",
+      "title": "Feature inventory",
+      "skill": "migration-02-feature-inventory",
+      "role": "business-analyst",
+      "supportingRoles": [
+        "technical-lead"
+      ],
+      "optional": false,
+      "scope": "project",
+      "inputs": [
+        "dotnet source tree",
+        "01-discovery/codebase-map.md"
+      ],
+      "outputs": [
+        "02-inventory/inventory.md",
+        "02-inventory/<work-unit>.md"
+      ],
+      "exit": "Every entry point and every source file is traced to at least one feature (or explicitly listed as an orphan), and open questions are recorded."
+    },
+    {
+      "id": "03",
+      "name": "requirements",
+      "dir": "03-requirements",
+      "title": "Requirements elaboration",
+      "skill": "migration-03-requirements",
+      "role": "business-analyst",
+      "supportingRoles": [],
+      "optional": true,
+      "scope": "project",
+      "inputs": [
+        "02-inventory/inventory.md"
+      ],
+      "outputs": [
+        "03-requirements/requirements.md"
+      ],
+      "exit": "Every feature maps to one or more requirements with testable acceptance criteria; inferred requirements are flagged; open questions are resolved or accepted."
+    },
+    {
+      "id": "04",
+      "name": "architecture",
+      "dir": "04-architecture",
+      "title": "Target architecture design",
+      "skill": "migration-04-architecture",
+      "role": "solutions-architect",
+      "supportingRoles": [
+        "devops-engineer",
+        "technical-lead"
+      ],
+      "optional": false,
+      "scope": "project",
+      "inputs": [
+        "02-inventory/inventory.md",
+        "03-requirements/requirements.md (if present)",
+        "00-intake/intake.md",
+        "config.json"
+      ],
+      "outputs": [
+        "04-architecture/architecture.md",
+        "04-architecture/infrastructure.md",
+        "04-architecture/traceability.md",
+        "04-architecture/validation.md",
+        "04-architecture/adr/ADR-NNN-*.md"
+      ],
+      "exit": "Architecture is documented, every feature and requirement is allocated to a component, constraints and NFRs are validated, and every non-trivial decision has an ADR."
+    },
+    {
+      "id": "05",
+      "name": "test-strategy",
+      "dir": "05-test-strategy",
+      "title": "Test and parity strategy",
+      "skill": "migration-05-test-strategy",
+      "role": "qa-engineer",
+      "supportingRoles": [
+        "solutions-architect"
+      ],
+      "optional": false,
+      "scope": "project",
+      "inputs": [
+        "02-inventory/inventory.md",
+        "04-architecture/architecture.md"
+      ],
+      "outputs": [
+        "05-test-strategy/test-strategy.md"
+      ],
+      "exit": "Behavioural equivalence is defined per feature (how it is proven), test levels and tooling are chosen, and the 90% coverage policy and its exclusions are stated."
+    },
+    {
+      "id": "06",
+      "name": "implementation-plan",
+      "dir": "06-plan",
+      "title": "Implementation plan",
+      "skill": "migration-06-implementation-plan",
+      "role": "technical-lead",
+      "supportingRoles": [
+        "devops-engineer",
+        "qa-engineer"
+      ],
+      "optional": false,
+      "scope": "project",
+      "inputs": [
+        "04-architecture/*",
+        "05-test-strategy/test-strategy.md"
+      ],
+      "outputs": [
+        "06-plan/plan.md",
+        "06-plan/tasks/T-NNN-*.md"
+      ],
+      "exit": "Tasks form an acyclic dependency graph, each has owner, definition of done, status and parallelism flag, and every component, feature and infrastructure item is covered by at least one task."
+    },
+    {
+      "id": "07",
+      "name": "implement",
+      "dir": "07-implementation",
+      "title": "Task execution",
+      "skill": "migration-07-implement-task",
+      "role": "software-developer",
+      "supportingRoles": [
+        "qa-engineer",
+        "devops-engineer"
+      ],
+      "optional": false,
+      "scope": "loop",
+      "inputs": [
+        "06-plan/tasks/*.md"
+      ],
+      "outputs": [
+        "java/ (code and tests)",
+        "infra/ (infrastructure as code)",
+        "07-implementation/deviations.md"
+      ],
+      "exit": "All tasks are done, each with its definition of done met; the task's own format and scoped CRAP checks passed. The owner of each task is the role named in the task file."
+    },
+    {
+      "id": "08",
+      "name": "format",
+      "dir": "08-format",
+      "title": "Code formatting",
+      "skill": "migration-08-format",
+      "role": "software-developer",
+      "supportingRoles": [
+        "devops-engineer"
+      ],
+      "optional": false,
+      "scope": "task-or-project",
+      "inputs": [
+        "java/",
+        "infra/"
+      ],
+      "outputs": [
+        "08-format/format-report.md"
+      ],
+      "exit": "Formatter check passes for the whole project and tests still pass after reformatting."
+    },
+    {
+      "id": "09",
+      "name": "quality-gate",
+      "dir": "09-quality-gate",
+      "title": "Coverage and CRAP quality gate",
+      "skill": "migration-09-quality-gate",
+      "role": "qa-engineer",
+      "supportingRoles": [
+        "software-developer"
+      ],
+      "optional": false,
+      "scope": "task-or-project",
+      "inputs": [
+        "java/"
+      ],
+      "outputs": [
+        "09-quality-gate/quality-report.md"
+      ],
+      "exit": "Full build is green, coverage is at or above the configured minimum, and no method exceeds the CRAP threshold. Failures create remediation tasks in the plan."
+    },
+    {
+      "id": "10",
+      "name": "handover",
+      "dir": "10-handover",
+      "title": "Parity report and handover",
+      "skill": "migration-10-handover",
+      "role": "technical-lead",
+      "supportingRoles": [
+        "qa-engineer",
+        "solutions-architect",
+        "devops-engineer"
+      ],
+      "optional": false,
+      "scope": "project",
+      "inputs": [
+        "everything above"
+      ],
+      "outputs": [
+        "10-handover/parity-report.md",
+        "10-handover/runbook.md"
+      ],
+      "exit": "Every feature has a recorded parity status backed by tests, deviations are listed, and a person can build, run and deploy the Java application from the runbook alone."
+    }
+  ]
+}
