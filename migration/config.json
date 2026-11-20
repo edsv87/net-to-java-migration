@@ -48,6 +48,7 @@
     }
   },
   "infra": {
+    "platform": "azure",
     "iac": "terraform",
     "containers": "docker",
     "ci": "github-actions"
