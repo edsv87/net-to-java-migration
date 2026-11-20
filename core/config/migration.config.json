@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "paths": {
+    "dotnetSource": "dotnet",
+    "javaTarget": "java",
+    "infra": "infra"
+  },
+  "target": {
+    "java": { "version": "21" },
+    "framework": "spring-boot",
+    "buildTool": "maven",
+    "packaging": "jar"
+  },
+  "architecture": {
+    "mode": "mirror",
+    "constraints": []
+  },
+  "pipeline": {
+    "skipStages": ["03"],
+    "approvalRequired": ["00", "04", "06"],
+    "execution": { "mode": "sequential" }
+  },
+  "quality": {
+    "coverage": { "tool": "jacoco", "counter": "LINE", "minimum": 0.9 },
+    "crap": {
+      "tool": "crap4java",
+      "repository": "https://github.com/unclebob/crap4java",
+      "jar": "tools/crap4java/target/crap4java-0.1.0-SNAPSHOT.jar",
+      "threshold": 8.0
+    },
+    "format": { "tool": "spotless", "style": "google-java-format" }
+  },
+  "infra": {
+    "iac": "terraform",
+    "containers": "docker",
+    "ci": "github-actions"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "net-to-java-migration",
+  "version": "0.1.0",
+  "description": "Vendor-neutral AI assistant setup for migrating .NET code to Java, with scaffolding for Claude and GitHub Copilot.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "validate": "node tools/scaffold.mjs --validate",
+    "scaffold": "node tools/scaffold.mjs",
+    "test": "node --test tools/scaffold.test.mjs"
+  }
+}
