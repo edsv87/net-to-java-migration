@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AiToolkitNetApi\AiToolkitNetApi.csproj" Type="C#" />
+  <Project Path="AiToolkitNetApi.Tests\AiToolkitNetApi.Tests.csproj" Type="C#" />
+</Solution>
