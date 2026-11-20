@@ -64,4 +64,15 @@ Stages requiring approval: 00, 04, 06 *(config default, unchanged)*.
 | Q-001 | Which cloud or hosting platform should the infrastructure target? | Stage 04 infrastructure design, stage 06 IaC tasks | resolved: Azure |
 | Q-002 | Are there performance, availability, security or compliance requirements beyond current behaviour? | Stage 04 non-functional design | resolved: none |
 | Q-003 | Is there a real identity provider and secret store for the Java service? | Security design and parity tests for authentication | partly resolved: no identity provider yet, so JWT settings stay configurable placeholders; consider anonymous authentication for local runs and testing (see Architecture constraints). Stage 04 decides and needs approval for the deviation. |
-| Q-004 | Java groupId and base package name. Proposed default: `com.example.aitoolkit`. | Package layout in stage 04 and all code | open, default applies unless changed |
+| Q-004 | Java groupId and base package name. Proposed default: `com.example.aitoolkit`. | Package layout in stage 04 and all code | resolved: use `com.example.aitoolkit` (human, 2026-11-20) |
+
+## Decisions after approval
+Recorded during stage 01 discovery (human answers, 2026-11-20). They refine the approved intake and apply to every later stage.
+
+| ID | Decision |
+|---|---|
+| Q-005 | Existing .NET tests were run from a scratch copy outside the repository (`source/` untouched). Baseline: 30 tests, 25 pass, 5 fail, all 5 in `SampleControllerTests`. The 24 in-scope tests pass. |
+| Q-006 | Scope narrowed: `SampleController`, `SampleEntity`, the `SampleEntities` table, the five `api/sample` endpoints and `SampleControllerTests` are **out of scope** and are not migrated. |
+| Q-007 | **Addition approved:** the Java service publishes an OpenAPI document. It must describe the existing API contract and must not change behaviour. |
+| Q-008 | **Preserve** the in-memory database fallback (empty or `InMemory` connection string selects a non-durable in-memory store). Stage 04 chooses the Java mechanism. Related to the local anonymous-auth consideration (Q-003). |
+| Q-004 | Java groupId and base package: `com.example.aitoolkit`, confirmed by the human. |

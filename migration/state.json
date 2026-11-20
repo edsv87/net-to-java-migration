@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "currentStage": "01",
-  "updatedAt": "2026-11-20T15:40:52Z",
-  "note": "Intake approved by human",
+  "currentStage": "02",
+  "updatedAt": "2026-11-20T15:43:14Z",
+  "note": "Discovery complete: codebase map written",
   "stages": [
     {
       "id": "00",
@@ -10,7 +10,7 @@
     },
     {
       "id": "01",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "02",
