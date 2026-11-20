@@ -49,6 +49,7 @@
   },
   "infra": {
     "platform": "azure",
+    "hosting": "azure-container-apps",
     "iac": "terraform",
     "containers": "docker",
     "ci": "github-actions"
