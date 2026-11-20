@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "currentStage": "02",
-  "updatedAt": "2026-11-20T15:43:14Z",
-  "note": "Discovery complete: codebase map written",
+  "currentStage": "04",
+  "updatedAt": "2026-11-20T15:55:21Z",
+  "note": "Feature inventory complete: 16 features; stage 03 skipped",
   "stages": [
     {
       "id": "00",
@@ -14,7 +14,7 @@
     },
     {
       "id": "02",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "03",
