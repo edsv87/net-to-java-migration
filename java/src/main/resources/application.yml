@@ -3,6 +3,13 @@
 spring:
   application:
     name: aitoolkit-api
+  jpa:
+    # Transactions are declared on the service methods (java-standards); no lazy loading in the web layer.
+    open-in-view: false
+  flyway:
+    # An existing database created by the .NET migration is baselined at version 1 (ADR-003).
+    baseline-on-migrate: true
+    baseline-version: 1
 
 # Mapping of the .NET log levels: Default -> root, Microsoft.AspNetCore -> the web framework.
 logging:
