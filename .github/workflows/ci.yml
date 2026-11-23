@@ -1,0 +1,72 @@
+name: CI
+
+# Same commands as a local run: ./mvnw -B verify in java/, then scripts/crap.sh.
+# Actions are pinned to commit SHAs (the comment gives the release).
+
+on:
+  pull_request:
+    paths:
+      - "java/**"
+      - "scripts/**"
+      - ".github/workflows/ci.yml"
+  push:
+    paths:
+      - "java/**"
+      - "scripts/**"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, test and quality gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: java/pom.xml
+
+      # Formatter check (Spotless), unit and integration tests (Testcontainers needs Docker, which the
+      # hosted runner provides) and the JaCoCo coverage check.
+      - name: Verify
+        working-directory: java
+        run: ./mvnw -B verify
+
+      # Uploaded before the CRAP step, which deletes target/site/jacoco on every run.
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: |
+            java/target/surefire-reports
+            java/target/failsafe-reports
+            java/target/site/jacoco
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Restore the crap4java build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/crap4java
+          key: crap4java-${{ runner.os }}-${{ hashFiles('scripts/setup-crap4java.sh') }}
+
+      - name: Build crap4java
+        run: ./scripts/setup-crap4java.sh
+
+      # Uses the Maven preinstalled on the runner. Exit code 2 means a method is above the threshold.
+      - name: CRAP check
+        run: ./scripts/crap.sh
