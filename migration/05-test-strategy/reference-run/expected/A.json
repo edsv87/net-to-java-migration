@@ -1,0 +1,1344 @@
+{
+  "scenario": "A",
+  "results": [
+    {
+      "id": "A.001",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer"
+      }
+    },
+    {
+      "id": "A.002",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      }
+    },
+    {
+      "id": "A.003",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 1,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": "SHIP-1",
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.004",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/PKG-12345"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 2,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "PKG-12345"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.005",
+      "status": 409,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": "Tracking number must be unique",
+        "error": "Tracking number must be unique"
+      }
+    },
+    {
+      "id": "A.006",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "TrackingNumber": [
+            "Tracking number must follow format: PKG-XXXXX"
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.007",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 3,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "A.008",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "TrackingNumber": [
+            "Tracking number must follow format: PKG-XXXXX"
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.009",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "TrackingNumber": [
+            "Tracking number must follow format: PKG-XXXXX"
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.010",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/PKG-%EF%BC%91%EF%BC%92%EF%BC%93%EF%BC%94%EF%BC%95"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 4,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "PKG-１２３４５"
+      }
+    },
+    {
+      "id": "A.011",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/PKG-%D9%A0%D9%A1%D9%A2%D9%A3%D9%A4"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 5,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "PKG-٠١٢٣٤"
+      }
+    },
+    {
+      "id": "A.012",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "TrackingNumber": [
+            "Tracking number must follow format: PKG-XXXXX"
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.013",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "OriginWarehouse": [
+            "Origin warehouse is required"
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.014",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "OriginWarehouse": [
+            "Origin warehouse is required"
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.015",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "OriginWarehouse": [
+            "Origin warehouse is required"
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.016",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "OriginWarehouse": [
+            "Origin warehouse is required"
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.017",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "OriginWarehouse": [
+            "The field OriginWarehouse must be a string or array type with a maximum length of '200'."
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.018",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 6,
+        "originWarehouse": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "A.019",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "ShipmentReference": [
+            "The field ShipmentReference must be a string or array type with a maximum length of '100'."
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.020",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 7,
+        "originWarehouse": "Pascal Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "A.021",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 8,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "A.022",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "$": [
+            "<parser-message>"
+          ],
+          "createDto": [
+            "The createDto field is required."
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.023",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "": [
+            "A non-empty request body is required."
+          ],
+          "createDto": [
+            "The createDto field is required."
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.024",
+      "status": 415,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "status": 415,
+        "title": "Unsupported Media Type",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.16"
+      }
+    },
+    {
+      "id": "A.025",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "$.originWarehouse": [
+            "<parser-message>"
+          ],
+          "createDto": [
+            "The createDto field is required."
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.026",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 2,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "PKG-12345"
+      }
+    },
+    {
+      "id": "A.027",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": "No package found with tracking number: PKG-00000",
+        "error": "Package not found"
+      }
+    },
+    {
+      "id": "A.028",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 2,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "PKG-12345"
+      }
+    },
+    {
+      "id": "A.029",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 2,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "PKG-12345"
+      }
+    },
+    {
+      "id": "A.030",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 2,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "PKG-12345"
+      }
+    },
+    {
+      "id": "A.031",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 2,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "PKG-12345"
+      }
+    },
+    {
+      "id": "A.032",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": "No package found with tracking number: pkg-12345",
+        "error": "Package not found"
+      }
+    },
+    {
+      "id": "A.033",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer"
+      }
+    },
+    {
+      "id": "A.034",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 1,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": "SHIP-1",
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "A.035",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": "No package found with ID: 99999",
+        "error": "Package not found"
+      }
+    },
+    {
+      "id": "A.036",
+      "status": 404,
+      "headers": {}
+    },
+    {
+      "id": "A.037",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": "No package found with ID: -1",
+        "error": "Package not found"
+      }
+    },
+    {
+      "id": "A.038",
+      "status": 404,
+      "headers": {}
+    },
+    {
+      "id": "A.039",
+      "status": 404,
+      "headers": {}
+    },
+    {
+      "id": "A.040",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer"
+      }
+    },
+    {
+      "id": "A.041",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 8,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 7,
+          "originWarehouse": "Pascal Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 6,
+          "originWarehouse": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 5,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-٠١٢٣٤"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 4,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-１２３４５"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 3,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 2,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-12345"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 1,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": "SHIP-1",
+          "trackingNumber": "<generated>"
+        }
+      ]
+    },
+    {
+      "id": "A.042",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 7,
+          "originWarehouse": "Pascal Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 6,
+          "originWarehouse": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        }
+      ]
+    },
+    {
+      "id": "A.043",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": []
+    },
+    {
+      "id": "A.044",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 8,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 7,
+          "originWarehouse": "Pascal Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 6,
+          "originWarehouse": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 5,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-٠١٢٣٤"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 4,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-１２３４５"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 3,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 2,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-12345"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 1,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": "SHIP-1",
+          "trackingNumber": "<generated>"
+        }
+      ]
+    },
+    {
+      "id": "A.045",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": []
+    },
+    {
+      "id": "A.046",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "skip": [
+            "The value 'abc' is not valid."
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.047",
+      "status": 400,
+      "headers": {
+        "content-type": "application/problem+json"
+      },
+      "body": {
+        "errors": {
+          "take": [
+            "The value 'abc' is not valid."
+          ]
+        },
+        "status": 400,
+        "title": "One or more validation errors occurred.",
+        "traceId": "<trace>",
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+      }
+    },
+    {
+      "id": "A.048",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": []
+    },
+    {
+      "id": "A.049",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 8,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 7,
+          "originWarehouse": "Pascal Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 6,
+          "originWarehouse": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 5,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-٠١٢٣٤"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 4,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-１２３４５"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 3,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 2,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "PKG-12345"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 1,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": "SHIP-1",
+          "trackingNumber": "<generated>"
+        }
+      ]
+    },
+    {
+      "id": "A.S01",
+      "kind": "bulk",
+      "count": 105,
+      "created": 105
+    },
+    {
+      "id": "A.050",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "bodySummary": {
+        "count": 100,
+        "first": {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 113,
+          "originWarehouse": "Bulk 104",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        "createdAtDescending": true,
+        "idsDescending": true,
+        "trackingNumbersUnique": true
+      }
+    },
+    {
+      "id": "A.051",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "status": "Running",
+        "timestamp": "<timestamp>",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "A.052",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "pong"
+      }
+    },
+    {
+      "id": "A.053",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain",
+        "cache-control": "no-store, no-cache",
+        "pragma": "no-cache",
+        "expires": "Thu, 01 Jan 1970 00:00:00 GMT"
+      },
+      "body": "Healthy"
+    },
+    {
+      "id": "A.054",
+      "status": 404,
+      "headers": {}
+    },
+    {
+      "id": "A.055",
+      "status": 404,
+      "headers": {}
+    },
+    {
+      "id": "A.056",
+      "status": 405,
+      "headers": {
+        "allow": "GET, POST"
+      }
+    },
+    {
+      "id": "A.057",
+      "status": 405,
+      "headers": {
+        "allow": "GET"
+      }
+    },
+    {
+      "id": "A.058",
+      "status": 405,
+      "headers": {
+        "allow": "GET, POST"
+      }
+    },
+    {
+      "id": "A.059",
+      "status": 405,
+      "headers": {
+        "allow": "GET"
+      }
+    },
+    {
+      "id": "A.060",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 114,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.061",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 115,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.062",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.063",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.064",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.065",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.066",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 116,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.067",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 117,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.068",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.069",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 118,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.070",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.071",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.072",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 119,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.073",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 120,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "uniq-1"
+    },
+    {
+      "id": "A.074",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 121,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.075",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 122,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.076",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 123,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.077",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.078",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 124,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "A.079",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer"
+      },
+      "creator": null
+    },
+    {
+      "id": "A.080",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer"
+      }
+    },
+    {
+      "id": "A.081",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer"
+      }
+    },
+    {
+      "id": "A.082",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "bodySummary": {
+        "count": 50,
+        "first": {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 124,
+          "originWarehouse": "Hamburg Hub",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        "createdAtDescending": true,
+        "idsDescending": true,
+        "trackingNumbersUnique": true
+      }
+    },
+    {
+      "id": "A.083",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "A.084",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    }
+  ]
+}

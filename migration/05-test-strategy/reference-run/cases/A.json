@@ -1,0 +1,1029 @@
+{
+  "scenario": "A",
+  "description": "In-memory store, 48-byte secret, unreachable authority: registration, validation, tracking, by id, paging, status, health, framework errors and token variations.",
+  "config": {
+    "database": "inmemory",
+    "auth": {
+      "issuer": "probe-issuer",
+      "audience": "probe-audience",
+      "authority": "http://127.0.0.1:9",
+      "requireHttpsMetadata": false,
+      "secretBytes": 48
+    },
+    "httpsPort": null
+  },
+  "secrets": {
+    "other": {
+      "bytes": 48
+    }
+  },
+  "tokens": {
+    "T": {
+      "secret": "primary",
+      "alg": "HS256",
+      "claims": {
+        "name": "alice"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "A.001",
+      "label": "register without token",
+      "method": "POST",
+      "path": "/api/packages",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.002",
+      "label": "register with garbage token",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "literal": "not.a.token"
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.003",
+      "label": "register valid, generated number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "shipmentReference": "SHIP-1"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.004",
+      "label": "register custom number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "PKG-12345"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.005",
+      "label": "register duplicate number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "PKG-12345"
+      }
+    },
+    {
+      "id": "A.006",
+      "label": "invalid tracking INVALID123",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "INVALID123"
+      }
+    },
+    {
+      "id": "A.007",
+      "label": "empty tracking number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": ""
+      }
+    },
+    {
+      "id": "A.008",
+      "label": "whitespace tracking number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "  "
+      }
+    },
+    {
+      "id": "A.009",
+      "label": "lowercase tracking number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "pkg-12347"
+      }
+    },
+    {
+      "id": "A.010",
+      "label": "fullwidth digits tracking number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "PKG-\uff11\uff12\uff13\uff14\uff15"
+      }
+    },
+    {
+      "id": "A.011",
+      "label": "arabic-indic digits tracking number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "PKG-\u0660\u0661\u0662\u0663\u0664"
+      }
+    },
+    {
+      "id": "A.012",
+      "label": "trailing newline tracking number",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "PKG-12348\n"
+      }
+    },
+    {
+      "id": "A.013",
+      "label": "missing originWarehouse",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.014",
+      "label": "empty originWarehouse",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.015",
+      "label": "whitespace originWarehouse",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "   ",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.016",
+      "label": "null originWarehouse",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": null,
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.017",
+      "label": "originWarehouse 201 chars",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": {
+          "$repeat": [
+            "x",
+            201
+          ]
+        },
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.018",
+      "label": "originWarehouse exactly 200 chars",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": {
+          "$repeat": [
+            "x",
+            200
+          ]
+        },
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.019",
+      "label": "shipmentReference 101 chars",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "shipmentReference": {
+          "$repeat": [
+            "x",
+            101
+          ]
+        }
+      }
+    },
+    {
+      "id": "A.020",
+      "label": "PascalCase property names",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "OriginWarehouse": "Pascal Hub",
+        "FinalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.021",
+      "label": "unknown extra property",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "unexpected": 1,
+        "createdBy": "mallory",
+        "currentStatus": "Delivered"
+      }
+    },
+    {
+      "id": "A.022",
+      "label": "malformed JSON",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{"
+    },
+    {
+      "id": "A.023",
+      "label": "empty body with JSON content type",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": ""
+    },
+    {
+      "id": "A.024",
+      "label": "text/plain content type",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": "{\"originWarehouse\":\"a\",\"finalDestination\":\"b\"}"
+    },
+    {
+      "id": "A.025",
+      "label": "wrong type for field",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"originWarehouse\":5,\"finalDestination\":\"b\"}"
+    },
+    {
+      "id": "A.026",
+      "label": "track existing, no token",
+      "method": "GET",
+      "path": "/api/packages/track/PKG-12345"
+    },
+    {
+      "id": "A.027",
+      "label": "track unknown",
+      "method": "GET",
+      "path": "/api/packages/track/PKG-00000"
+    },
+    {
+      "id": "A.028",
+      "label": "track existing with garbage token",
+      "method": "GET",
+      "path": "/api/packages/track/PKG-12345",
+      "token": {
+        "literal": "not.a.token"
+      }
+    },
+    {
+      "id": "A.029",
+      "label": "track existing with expired token",
+      "method": "GET",
+      "path": "/api/packages/track/PKG-12345",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "exp": {
+            "$now": -3600
+          }
+        }
+      }
+    },
+    {
+      "id": "A.030",
+      "label": "track path in other casing",
+      "method": "GET",
+      "path": "/API/PACKAGES/TRACK/PKG-12345"
+    },
+    {
+      "id": "A.031",
+      "label": "track trailing slash",
+      "method": "GET",
+      "path": "/api/packages/track/PKG-12345/"
+    },
+    {
+      "id": "A.032",
+      "label": "track lowercase number",
+      "method": "GET",
+      "path": "/api/packages/track/pkg-12345"
+    },
+    {
+      "id": "A.033",
+      "label": "get by id without token",
+      "method": "GET",
+      "path": "/api/packages/1"
+    },
+    {
+      "id": "A.034",
+      "label": "get by id 1",
+      "method": "GET",
+      "path": "/api/packages/1",
+      "token": "T"
+    },
+    {
+      "id": "A.035",
+      "label": "get by id unknown",
+      "method": "GET",
+      "path": "/api/packages/99999",
+      "token": "T"
+    },
+    {
+      "id": "A.036",
+      "label": "get by id non-integer",
+      "method": "GET",
+      "path": "/api/packages/abc",
+      "token": "T"
+    },
+    {
+      "id": "A.037",
+      "label": "get by id negative",
+      "method": "GET",
+      "path": "/api/packages/-1",
+      "token": "T"
+    },
+    {
+      "id": "A.038",
+      "label": "get by id overflow",
+      "method": "GET",
+      "path": "/api/packages/99999999999",
+      "token": "T"
+    },
+    {
+      "id": "A.039",
+      "label": "get by id decimal",
+      "method": "GET",
+      "path": "/api/packages/1.5",
+      "token": "T"
+    },
+    {
+      "id": "A.040",
+      "label": "list without token",
+      "method": "GET",
+      "path": "/api/packages"
+    },
+    {
+      "id": "A.041",
+      "label": "list default",
+      "method": "GET",
+      "path": "/api/packages",
+      "token": "T"
+    },
+    {
+      "id": "A.042",
+      "label": "list skip=1 take=2",
+      "method": "GET",
+      "path": "/api/packages?skip=1&take=2",
+      "token": "T"
+    },
+    {
+      "id": "A.043",
+      "label": "list take=0",
+      "method": "GET",
+      "path": "/api/packages?take=0",
+      "token": "T"
+    },
+    {
+      "id": "A.044",
+      "label": "list skip=-1",
+      "method": "GET",
+      "path": "/api/packages?skip=-1",
+      "token": "T"
+    },
+    {
+      "id": "A.045",
+      "label": "list take=-1",
+      "method": "GET",
+      "path": "/api/packages?take=-1",
+      "token": "T"
+    },
+    {
+      "id": "A.046",
+      "label": "list skip=abc",
+      "method": "GET",
+      "path": "/api/packages?skip=abc",
+      "token": "T"
+    },
+    {
+      "id": "A.047",
+      "label": "list take=abc",
+      "method": "GET",
+      "path": "/api/packages?take=abc",
+      "token": "T"
+    },
+    {
+      "id": "A.048",
+      "label": "list skip=99999",
+      "method": "GET",
+      "path": "/api/packages?skip=99999",
+      "token": "T"
+    },
+    {
+      "id": "A.049",
+      "label": "list trailing slash",
+      "method": "GET",
+      "path": "/api/packages/",
+      "token": "T"
+    },
+    {
+      "kind": "bulk",
+      "id": "A.S01",
+      "label": "register 105 more packages (setup, no expectation recorded)",
+      "count": 105,
+      "token": "T",
+      "json": {
+        "originWarehouse": "Bulk {i}",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.050",
+      "label": "list take=500 after 105 more packages",
+      "method": "GET",
+      "path": "/api/packages?take=500",
+      "token": "T",
+      "summary": "array"
+    },
+    {
+      "id": "A.051",
+      "label": "status",
+      "method": "GET",
+      "path": "/api/status"
+    },
+    {
+      "id": "A.052",
+      "label": "ping",
+      "method": "GET",
+      "path": "/api/status/ping"
+    },
+    {
+      "id": "A.053",
+      "label": "health",
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "id": "A.054",
+      "label": "unknown path",
+      "method": "GET",
+      "path": "/nope"
+    },
+    {
+      "id": "A.055",
+      "label": "unknown path under api",
+      "method": "GET",
+      "path": "/api/nothing"
+    },
+    {
+      "id": "A.056",
+      "label": "DELETE on packages (method not allowed)",
+      "method": "DELETE",
+      "path": "/api/packages",
+      "token": "T"
+    },
+    {
+      "id": "A.057",
+      "label": "POST on status (method not allowed)",
+      "method": "POST",
+      "path": "/api/status"
+    },
+    {
+      "id": "A.058",
+      "label": "OPTIONS on packages",
+      "method": "OPTIONS",
+      "path": "/api/packages"
+    },
+    {
+      "id": "A.059",
+      "label": "HEAD on status",
+      "method": "HEAD",
+      "path": "/api/status"
+    },
+    {
+      "id": "A.060",
+      "label": "auth: HS256 valid, name=alice",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.061",
+      "label": "auth: HS384 valid",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS384",
+        "claims": {
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.062",
+      "label": "auth: HS512 valid",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS512",
+        "claims": {
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.063",
+      "label": "auth: wrong signature",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "other",
+        "alg": "HS256",
+        "claims": {
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.064",
+      "label": "auth: wrong issuer",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "iss": "other",
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.065",
+      "label": "auth: wrong audience",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "aud": "other",
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.066",
+      "label": "auth: audience as array containing the right one",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "aud": [
+            "x",
+            "probe-audience"
+          ],
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.067",
+      "label": "auth: expired 2 minutes ago",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "exp": {
+            "$now": -120
+          },
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.068",
+      "label": "auth: expired 6 minutes ago",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "exp": {
+            "$now": -360
+          },
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.069",
+      "label": "auth: not valid before +2 minutes",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "nbf": {
+            "$now": 120
+          },
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.070",
+      "label": "auth: not valid before +10 minutes",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "nbf": {
+            "$now": 600
+          },
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.071",
+      "label": "auth: no exp claim",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "name": "alice"
+        },
+        "omit": [
+          "exp",
+          "iat"
+        ]
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.072",
+      "label": "auth: only sub claim",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "sub": "sub-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.073",
+      "label": "auth: only unique_name claim",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "unique_name": "uniq-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.074",
+      "label": "auth: only preferred_username claim",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "preferred_username": "pref-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.075",
+      "label": "auth: name and sub both",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "name": "alice",
+          "sub": "sub-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.076",
+      "label": "auth: claim type URI name",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "http://schemas.xmlsoap.org/ws/2005/12/identity/claims/name": "uri-name"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.077",
+      "label": "auth: alg none",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "none",
+        "claims": {
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.078",
+      "label": "auth: lowercase bearer scheme",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "scheme": "bearer",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.079",
+      "label": "auth: token in query string only",
+      "method": "POST",
+      "path": "/api/packages",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "A.080",
+      "label": "auth: access_token in query string",
+      "method": "POST",
+      "path": "/api/packages?access_token={token:T}",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.081",
+      "label": "auth: Basic scheme",
+      "method": "POST",
+      "path": "/api/packages",
+      "headers": {
+        "authorization": "Basic dXNlcjpwYXNz"
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "A.082",
+      "label": "list with no take after 118 packages exist: default page size",
+      "method": "GET",
+      "path": "/api/packages",
+      "token": "T",
+      "summary": "array",
+      "note": "new: confirms the default take of 50"
+    },
+    {
+      "id": "A.083",
+      "label": "auth: token without iss",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "name": "alice"
+        },
+        "omit": [
+          "iss"
+        ]
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true,
+      "note": "new"
+    },
+    {
+      "id": "A.084",
+      "label": "auth: token without aud",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "name": "alice"
+        },
+        "omit": [
+          "aud"
+        ]
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true,
+      "note": "new"
+    }
+  ]
+}

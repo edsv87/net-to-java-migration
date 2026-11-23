@@ -1,0 +1,36 @@
+{
+  "scenario": "F",
+  "description": "Short secret of 10 bytes: is the key size limited for HS256?",
+  "config": {
+    "database": "inmemory",
+    "auth": {
+      "issuer": "probe-issuer",
+      "audience": "probe-audience",
+      "authority": "",
+      "requireHttpsMetadata": false,
+      "secretBytes": 10
+    },
+    "httpsPort": null
+  },
+  "steps": [
+    {
+      "id": "F.001",
+      "label": "HS256 with a 10-byte secret",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "unique_name": "uniq-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true,
+      "note": "new"
+    }
+  ]
+}

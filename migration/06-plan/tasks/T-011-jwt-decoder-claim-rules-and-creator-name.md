@@ -37,7 +37,7 @@ Tokens are accepted or rejected exactly as the .NET JWT bearer handler does with
 - [ ] Unit tests, one per observation: HS256 and HS384 accepted with a 48-byte secret; HS512 rejected with 48 bytes and accepted with 96; wrong signature, issuer and audience rejected; audience array accepted; no `exp` rejected; expired 2 minutes ago accepted and 6 minutes ago rejected; `nbf` +2 minutes accepted and +10 rejected; `alg: none` rejected
 - [ ] Unit tests for a secret with an unreachable authority and with no authority (both validate)
 - [ ] Unit tests for `CreatorName`: only `unique_name` counts (`name`, `sub`, `preferred_username` and the long URI claim give `System`), `unique_name` wins over `name`, empty `unique_name` gives an empty string, anonymous gives `System`
-- [ ] Short-secret behaviour from the extra T-005 cases is implemented as observed, or the difference is logged for approval
+- [ ] Short-secret behaviour from T-005 is implemented as observed: `HS256` with 10 and 20 bytes and `HS384` with 20 bytes are rejected, and tokens without `iss` or without `aud` give `401`. The exact key-size boundary was not recorded (hypothesis: the key must be at least as long as the hash: 32, 48, 64 bytes): either run the boundary cases described in the T-005 log first, or implement the hypothesis, mark it `inferred` and log the choice
 - [ ] The temporary permit-all configuration exists, is marked for removal in T-016, and no later test depends on authentication yet
 - [ ] Formatter check passes (`./mvnw spotless:check` in `java/`)
 - [ ] `./mvnw verify` is green (unit, slice and integration tests)

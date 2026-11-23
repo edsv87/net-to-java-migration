@@ -1,0 +1,127 @@
+{
+  "scenario": "E",
+  "description": "In-memory store, 96-byte secret: all HMAC algorithms and claim precedence for the creator name.",
+  "config": {
+    "database": "inmemory",
+    "auth": {
+      "issuer": "probe-issuer",
+      "audience": "probe-audience",
+      "authority": "",
+      "requireHttpsMetadata": false,
+      "secretBytes": 96
+    },
+    "httpsPort": null
+  },
+  "steps": [
+    {
+      "id": "E.001",
+      "label": "HS256 with a 96-byte secret",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "unique_name": "uniq-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "E.002",
+      "label": "HS384 with a 96-byte secret",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS384",
+        "claims": {
+          "unique_name": "uniq-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "E.003",
+      "label": "HS512 with a 96-byte secret",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS512",
+        "claims": {
+          "unique_name": "uniq-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "E.004",
+      "label": "name and unique_name both present",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "name": "n-1",
+          "unique_name": "uniq-2"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "E.005",
+      "label": "unique_name and sub both present",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "sub": "s-1",
+          "unique_name": "uniq-3"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "E.006",
+      "label": "empty unique_name",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "unique_name": ""
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    }
+  ]
+}

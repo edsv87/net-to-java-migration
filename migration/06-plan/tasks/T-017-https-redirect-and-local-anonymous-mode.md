@@ -28,7 +28,7 @@ The optional HTTP to HTTPS redirect and the local-only anonymous access switch, 
 - `migration/05-test-strategy/test-strategy.md` RR-19
 
 ## Approach notes
-- The omission of port 443 in the redirect target is `inferred`; T-005 adds a capture case and the result decides.
+- The omission of port 443 in the redirect target is confirmed by capture case `C443.001` (T-005): `Location: https://<host>/api/status` with no port.
 - Anonymous mode must be impossible to enable by accident: test the guard with every profile combination listed in the DoD.
 
 ## Definition of done

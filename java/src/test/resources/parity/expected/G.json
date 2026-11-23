@@ -1,0 +1,21 @@
+{
+  "scenario": "G",
+  "results": [
+    {
+      "id": "G.001",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    },
+    {
+      "id": "G.002",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    }
+  ]
+}

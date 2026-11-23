@@ -1,0 +1,30 @@
+{
+  "scenario": "B",
+  "results": [
+    {
+      "id": "B.001",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 1,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "System"
+    },
+    {
+      "id": "B.002",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      }
+    }
+  ]
+}

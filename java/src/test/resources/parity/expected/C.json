@@ -1,0 +1,33 @@
+{
+  "scenario": "C",
+  "results": [
+    {
+      "id": "C.001",
+      "status": 307,
+      "headers": {
+        "location": "https://<host>:5098/api/status"
+      }
+    },
+    {
+      "id": "C.002",
+      "status": 307,
+      "headers": {
+        "location": "https://<host>:5098/api/packages"
+      }
+    },
+    {
+      "id": "C.003",
+      "status": 307,
+      "headers": {
+        "location": "https://<host>:5098/health"
+      }
+    },
+    {
+      "id": "C.004",
+      "status": 307,
+      "headers": {
+        "location": "https://<host>:5098/api/status"
+      }
+    }
+  ]
+}

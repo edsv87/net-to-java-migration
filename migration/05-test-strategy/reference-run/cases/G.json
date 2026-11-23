@@ -1,0 +1,55 @@
+{
+  "scenario": "G",
+  "description": "Secret of 20 bytes: key size for HS256 and HS384.",
+  "config": {
+    "database": "inmemory",
+    "auth": {
+      "issuer": "probe-issuer",
+      "audience": "probe-audience",
+      "authority": "",
+      "requireHttpsMetadata": false,
+      "secretBytes": 20
+    },
+    "httpsPort": null
+  },
+  "steps": [
+    {
+      "id": "G.001",
+      "label": "HS256 with a 20-byte secret",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS256",
+        "claims": {
+          "unique_name": "uniq-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true,
+      "note": "new"
+    },
+    {
+      "id": "G.002",
+      "label": "HS384 with a 20-byte secret",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "primary",
+        "alg": "HS384",
+        "claims": {
+          "unique_name": "uniq-1"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true,
+      "note": "new"
+    }
+  ]
+}

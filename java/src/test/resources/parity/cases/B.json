@@ -1,0 +1,60 @@
+{
+  "scenario": "B",
+  "description": "In-memory store, secret only, no authority configured.",
+  "config": {
+    "database": "inmemory",
+    "auth": {
+      "issuer": "probe-issuer",
+      "audience": "probe-audience",
+      "authority": "",
+      "requireHttpsMetadata": false,
+      "secretBytes": 48
+    },
+    "httpsPort": null
+  },
+  "secrets": {
+    "other": {
+      "bytes": 48
+    }
+  },
+  "tokens": {
+    "T": {
+      "secret": "primary",
+      "alg": "HS256",
+      "claims": {
+        "name": "alice"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "B.001",
+      "label": "valid HS256 token, no authority",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "creator": true
+    },
+    {
+      "id": "B.002",
+      "label": "wrong signature, no authority",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": {
+        "secret": "other",
+        "alg": "HS256",
+        "claims": {
+          "name": "alice"
+        }
+      },
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      }
+    }
+  ]
+}

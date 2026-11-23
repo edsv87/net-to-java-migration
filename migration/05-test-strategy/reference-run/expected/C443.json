@@ -1,0 +1,19 @@
+{
+  "scenario": "C443",
+  "results": [
+    {
+      "id": "C443.001",
+      "status": 307,
+      "headers": {
+        "location": "https://<host>/api/status"
+      }
+    },
+    {
+      "id": "C443.002",
+      "status": 307,
+      "headers": {
+        "location": "https://<host>/api/packages"
+      }
+    }
+  ]
+}

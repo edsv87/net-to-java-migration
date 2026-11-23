@@ -1,0 +1,233 @@
+{
+  "scenario": "D",
+  "results": [
+    {
+      "id": "D.001",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain",
+        "cache-control": "no-store, no-cache",
+        "pragma": "no-cache",
+        "expires": "Thu, 01 Jan 1970 00:00:00 GMT"
+      },
+      "body": "Healthy"
+    },
+    {
+      "id": "D.002",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 1,
+        "originWarehouse": "PG 0",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "D.003",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 2,
+        "originWarehouse": "PG 1",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "D.004",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 3,
+        "originWarehouse": "PG 2",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "D.005",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 4,
+        "originWarehouse": "PG 3",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      }
+    },
+    {
+      "id": "D.006",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 4,
+          "originWarehouse": "PG 3",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 3,
+          "originWarehouse": "PG 2",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 2,
+          "originWarehouse": "PG 1",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        },
+        {
+          "createdAt": "<timestamp>",
+          "currentStatus": "Created",
+          "finalDestination": "Berlin Hub",
+          "id": 1,
+          "originWarehouse": "PG 0",
+          "shipmentReference": null,
+          "trackingNumber": "<generated>"
+        }
+      ]
+    },
+    {
+      "id": "D.007",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": null,
+        "error": "An error occurred while retrieving packages"
+      }
+    },
+    {
+      "id": "D.008",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": null,
+        "error": "An error occurred while retrieving packages"
+      }
+    },
+    {
+      "id": "D.009",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": []
+    },
+    {
+      "id": "D.010",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": "No package found with tracking number: PKG-00000",
+        "error": "Package not found"
+      }
+    },
+    {
+      "id": "D.011",
+      "kind": "burst",
+      "count": 20,
+      "assert": {
+        "exactly": {
+          "201": 1
+        },
+        "allowed": [
+          201,
+          409,
+          500
+        ]
+      },
+      "observedCounts": {
+        "201": 1,
+        "409": 19
+      },
+      "assertionHolds": true,
+      "sampleBodies": {
+        "409": {
+          "details": "Tracking number must be unique",
+          "error": "Tracking number must be unique"
+        }
+      }
+    },
+    {
+      "id": "D.S01",
+      "kind": "stopDatabase"
+    },
+    {
+      "id": "D.012",
+      "status": 503,
+      "headers": {
+        "content-type": "text/plain",
+        "cache-control": "no-store, no-cache",
+        "pragma": "no-cache",
+        "expires": "Thu, 01 Jan 1970 00:00:00 GMT"
+      },
+      "body": "Unhealthy"
+    },
+    {
+      "id": "D.013",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": null,
+        "error": "An error occurred while retrieving the package"
+      }
+    },
+    {
+      "id": "D.014",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "details": null,
+        "error": "An error occurred while registering the package"
+      }
+    }
+  ]
+}

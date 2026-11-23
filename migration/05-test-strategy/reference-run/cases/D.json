@@ -1,0 +1,162 @@
+{
+  "scenario": "D",
+  "description": "PostgreSQL: paging edge cases, 20 concurrent duplicates and an unavailable database.",
+  "config": {
+    "database": "postgres",
+    "auth": {
+      "issuer": "probe-issuer",
+      "audience": "probe-audience",
+      "authority": "",
+      "requireHttpsMetadata": false,
+      "secretBytes": 48
+    },
+    "httpsPort": null
+  },
+  "tokens": {
+    "T": {
+      "secret": "primary",
+      "alg": "HS256",
+      "claims": {
+        "name": "alice"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "D.001",
+      "label": "health with database up",
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "id": "D.002",
+      "label": "register 0",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "PG 0",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "D.003",
+      "label": "register 1",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "PG 1",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "D.004",
+      "label": "register 2",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "PG 2",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "D.005",
+      "label": "register 3",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "PG 3",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "D.006",
+      "label": "list default",
+      "method": "GET",
+      "path": "/api/packages",
+      "token": "T"
+    },
+    {
+      "id": "D.007",
+      "label": "list skip=-1",
+      "method": "GET",
+      "path": "/api/packages?skip=-1",
+      "token": "T"
+    },
+    {
+      "id": "D.008",
+      "label": "list take=-1",
+      "method": "GET",
+      "path": "/api/packages?take=-1",
+      "token": "T"
+    },
+    {
+      "id": "D.009",
+      "label": "list take=0",
+      "method": "GET",
+      "path": "/api/packages?take=0",
+      "token": "T"
+    },
+    {
+      "id": "D.010",
+      "label": "track unknown number",
+      "method": "GET",
+      "path": "/api/packages/track/PKG-00000"
+    },
+    {
+      "kind": "burst",
+      "id": "D.011",
+      "label": "20 concurrent registrations of the same tracking number",
+      "count": 20,
+      "token": "T",
+      "method": "POST",
+      "path": "/api/packages",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub",
+        "trackingNumber": "PKG-55555"
+      },
+      "assert": {
+        "exactly": {
+          "201": 1
+        },
+        "allowed": [
+          201,
+          409,
+          500
+        ]
+      }
+    },
+    {
+      "kind": "stopDatabase",
+      "id": "D.S01",
+      "label": "stop the database container (setup, no expectation recorded)"
+    },
+    {
+      "id": "D.012",
+      "label": "health with database stopped",
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "id": "D.013",
+      "label": "track with database stopped",
+      "method": "GET",
+      "path": "/api/packages/track/PKG-55555"
+    },
+    {
+      "id": "D.014",
+      "label": "register with database stopped",
+      "method": "POST",
+      "path": "/api/packages",
+      "token": "T",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "scenario": "C443",
+  "description": "HTTPS port 443 configured: does the redirect target omit the port?",
+  "config": {
+    "database": "inmemory",
+    "auth": {
+      "issuer": "probe-issuer",
+      "audience": "probe-audience",
+      "authority": "http://127.0.0.1:9",
+      "requireHttpsMetadata": false,
+      "secretBytes": 48
+    },
+    "httpsPort": 443
+  },
+  "steps": [
+    {
+      "id": "C443.001",
+      "label": "GET status over http with https port 443",
+      "method": "GET",
+      "path": "/api/status",
+      "note": "new"
+    },
+    {
+      "id": "C443.002",
+      "label": "POST packages over http with https port 443",
+      "method": "POST",
+      "path": "/api/packages",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      },
+      "note": "new"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "scenario": "F",
+  "results": [
+    {
+      "id": "F.001",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer error=\"invalid_token\""
+      },
+      "creator": null
+    }
+  ]
+}

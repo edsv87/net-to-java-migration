@@ -1,0 +1,113 @@
+{
+  "scenario": "E",
+  "results": [
+    {
+      "id": "E.001",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 1,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "uniq-1"
+    },
+    {
+      "id": "E.002",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 2,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "uniq-1"
+    },
+    {
+      "id": "E.003",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 3,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "uniq-1"
+    },
+    {
+      "id": "E.004",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 4,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "uniq-2"
+    },
+    {
+      "id": "E.005",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 5,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": "uniq-3"
+    },
+    {
+      "id": "E.006",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json",
+        "location": "<base>/api/Packages/track/<generated>"
+      },
+      "body": {
+        "createdAt": "<timestamp>",
+        "currentStatus": "Created",
+        "finalDestination": "Berlin Hub",
+        "id": 6,
+        "originWarehouse": "Hamburg Hub",
+        "shipmentReference": null,
+        "trackingNumber": "<generated>"
+      },
+      "creator": ""
+    }
+  ]
+}

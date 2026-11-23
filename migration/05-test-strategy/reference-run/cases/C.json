@@ -1,0 +1,48 @@
+{
+  "scenario": "C",
+  "description": "HTTPS port 5098 configured: redirection of plain HTTP requests.",
+  "config": {
+    "database": "inmemory",
+    "auth": {
+      "issuer": "probe-issuer",
+      "audience": "probe-audience",
+      "authority": "http://127.0.0.1:9",
+      "requireHttpsMetadata": false,
+      "secretBytes": 48
+    },
+    "httpsPort": 5098
+  },
+  "steps": [
+    {
+      "id": "C.001",
+      "label": "GET status over http with https port known",
+      "method": "GET",
+      "path": "/api/status"
+    },
+    {
+      "id": "C.002",
+      "label": "POST packages over http with https port known",
+      "method": "POST",
+      "path": "/api/packages",
+      "json": {
+        "originWarehouse": "Hamburg Hub",
+        "finalDestination": "Berlin Hub"
+      }
+    },
+    {
+      "id": "C.003",
+      "label": "GET health over http with https port known",
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "id": "C.004",
+      "label": "GET with X-Forwarded-Proto https",
+      "method": "GET",
+      "path": "/api/status",
+      "headers": {
+        "x-forwarded-proto": "https"
+      }
+    }
+  ]
+}
