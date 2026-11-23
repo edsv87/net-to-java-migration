@@ -14,7 +14,7 @@ Status: approved by the human on 2026-11-23.
 | ID | Title | Owner | Wave | Depends on | Parallel | Status |
 |---|---|---|---|---|---|---|
 | T-001 | Maven baseline and application skeleton | devops-engineer | 0 | - | true | done |
-| T-002 | crap4java setup | devops-engineer | 1 | T-001 | true | todo |
+| T-002 | crap4java setup | devops-engineer | 1 | T-001 | true | done |
 | T-003 | Dockerfile and local Docker Compose | devops-engineer | 1 | T-001 | true | todo |
 | T-004 | CI workflow | devops-engineer | 2 | T-001, T-002 | true | todo |
 | T-005 | Declarative reference cases and expected results | qa-engineer | 1 | T-001 | true | todo |
@@ -147,5 +147,5 @@ A task is flagged parallel only when no other task in its wave touches the same 
 | JWT decoder complexity (multi-algorithm, key-size rule) | isolated in T-011 with one test per observation |
 | Replay finds defects late (T-019 onwards) | defects are fixed by reopening the owning task with a note in both logs; no silent patching |
 | Terraform cannot be validated against a real subscription | `fmt`, `validate` only; first plan and apply are human decisions with SKUs, region and federation confirmed |
-| crap4java semantics (`--changed`, unit-phase coverage only) | T-002 verifies and records them |
+| crap4java semantics: cannot start Maven on Windows, `--changed` finds nothing in a subdirectory project, `N/A` never fails | resolved by `scripts/crap.sh` (T-002 findings); `N/A` rows in production code must be reviewed |
 | A task grows beyond one session | split it, add the new task with a higher ID and update dependencies (do not renumber) |

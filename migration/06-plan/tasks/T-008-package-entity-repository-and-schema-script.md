@@ -41,7 +41,7 @@ Packages can be stored and queried on both stores with the exact existing Postgr
 - [ ] The unique index rejects a duplicate tracking number on PostgreSQL
 - [ ] Formatter check passes (`./mvnw spotless:check` in `java/`)
 - [ ] `./mvnw verify` is green (unit, slice and integration tests)
-- [ ] CRAP check on the changed files passes (`crap4java --changed`, threshold 8.0)
+- [ ] CRAP check on the changed files passes (`scripts/crap.sh --changed`, threshold 8.0; methods shown as N/A are not a pass)
 - [ ] Coverage of the touched code meets the project minimum (line coverage at least 90%)
 - [ ] Any difference from the .NET behaviour is logged in `migration/07-implementation/deviations.md` and matches an approved deviation
 - [ ] Execution log below is filled in

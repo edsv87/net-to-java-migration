@@ -38,7 +38,7 @@ Spring MVC reads and writes JSON and matches routes the way the .NET application
 - [ ] Replay-ready: the behaviours match RR-03, RR-05 and RR-07 of the strategy
 - [ ] Formatter check passes (`./mvnw spotless:check` in `java/`)
 - [ ] `./mvnw verify` is green (unit, slice and integration tests)
-- [ ] CRAP check on the changed files passes (`crap4java --changed`, threshold 8.0)
+- [ ] CRAP check on the changed files passes (`scripts/crap.sh --changed`, threshold 8.0; methods shown as N/A are not a pass)
 - [ ] Coverage of the touched code meets the project minimum (line coverage at least 90%)
 - [ ] Any difference from the .NET behaviour is logged in `migration/07-implementation/deviations.md` and matches an approved deviation
 - [ ] Execution log below is filled in

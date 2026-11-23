@@ -29,6 +29,7 @@ Every change to the Java project is built, formatted, tested, covered and CRAP-c
 ## Approach notes
 - Integration tests use Testcontainers, which needs Docker; GitHub-hosted Ubuntu runners provide it.
 - The CRAP step must run after `verify` in the same job.
+- Run CRAP with `scripts/crap.sh` (not the jar directly): crap4java's own `--changed` finds nothing when the project is in `java/` (see T-002 findings). On the Linux runner the wrapper runs the tool natively.
 
 ## Definition of done
 - [ ] The workflow passes a YAML and workflow lint (`actionlint` if available, otherwise a YAML parse plus a manual check of every `uses:` reference)
