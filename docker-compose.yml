@@ -1,0 +1,40 @@
+# Local environment. Copy .env.example to .env and set the password first.
+#   docker compose up -d postgres            database only (for ./mvnw verify and local runs)
+#   docker compose --profile app up --build   database and the application image
+# Local only: never use these settings (profile, anonymous access) in Azure.
+name: aitoolkit
+
+services:
+  postgres:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_DB: aitoolkitdb
+      POSTGRES_USER: ${POSTGRES_USER:-aitoolkit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d aitoolkitdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  app:
+    profiles: ["app"]
+    build: ./java
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/aitoolkitdb
+      DATABASE_USERNAME: ${POSTGRES_USER:-aitoolkit}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set POSTGRES_PASSWORD}
+      SPRING_PROFILES_ACTIVE: local
+      AUTH_LOCAL_ANONYMOUS_ACCESS: "true"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+
+volumes:
+  pgdata:

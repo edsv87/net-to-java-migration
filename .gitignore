@@ -195,3 +195,6 @@ ASALocalRun/
 # CodeMie analytics exports
 docs/codemie/analytics/
 tools/crap4java/
+
+# Local environment values (see .env.example)
+.env

@@ -15,7 +15,7 @@ Status: approved by the human on 2026-11-23.
 |---|---|---|---|---|---|---|
 | T-001 | Maven baseline and application skeleton | devops-engineer | 0 | - | true | done |
 | T-002 | crap4java setup | devops-engineer | 1 | T-001 | true | done |
-| T-003 | Dockerfile and local Docker Compose | devops-engineer | 1 | T-001 | true | todo |
+| T-003 | Dockerfile and local Docker Compose | devops-engineer | 1 | T-001 | true | done |
 | T-004 | CI workflow | devops-engineer | 2 | T-001, T-002 | true | todo |
 | T-005 | Declarative reference cases and expected results | qa-engineer | 1 | T-001 | true | todo |
 | T-006 | Configuration properties and platform beans | software-developer | 1 | T-001 | true | todo |

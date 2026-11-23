@@ -27,6 +27,7 @@ Prove that the built container starts and answers.
 
 ## Approach notes
 - Run with `DATABASE_URL` set to `InMemory` and without authentication settings.
+- Build with `docker build -t aitoolkit-api:smoke java` (Dockerfile `java/Dockerfile`, context `java/`; see T-003). Also run the compose `app` profile once, which T-003 could only validate.
 
 ## Definition of done
 - [ ] The script passes locally against the built image

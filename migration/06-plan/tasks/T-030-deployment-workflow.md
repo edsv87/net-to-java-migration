@@ -27,6 +27,7 @@ A manually triggered workflow that builds and pushes the image and plans or appl
 
 ## Approach notes
 - Nothing in this task is executed against Azure.
+- Build the image with `docker build -t <registry>/aitoolkit-api:<tag> java` (the Dockerfile is `java/Dockerfile`, the context is `java/`; see T-003).
 - The federation set-up steps go in `infra/README.md` for the human.
 
 ## Definition of done
