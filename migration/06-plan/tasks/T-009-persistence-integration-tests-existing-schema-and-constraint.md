@@ -2,7 +2,7 @@
 id: T-009
 title: Persistence integration tests: existing schema and constraints
 owner: qa-engineer
-status: todo
+status: done
 wave: 4
 parallel: false
 depends_on: [T-008]
@@ -34,16 +34,47 @@ Prove that the Java service works on a database that was created by the .NET mig
 - Use the same major PostgreSQL version as the reference run (16).
 
 ## Definition of done
-- [ ] The baseline test passes and asserts that `SampleEntities` is still present and unchanged
-- [ ] The schema comparison is an automated assertion, not a manual check
-- [ ] The constraint tests list each boundary they check
-- [ ] No test depends on execution order or leaves containers running
-- [ ] Formatter check passes (`./mvnw spotless:check` in `java/`)
-- [ ] `./mvnw verify` is green (unit, slice and integration tests)
-- [ ] CRAP check on the changed files passes (`scripts/crap.sh --changed`, threshold 8.0; methods shown as N/A are not a pass)
-- [ ] Coverage of the touched code meets the project minimum (line coverage at least 90%)
-- [ ] Any difference from the .NET behaviour is logged in `migration/07-implementation/deviations.md` and matches an approved deviation
-- [ ] Execution log below is filled in
+- [x] The baseline test passes and asserts that `SampleEntities` is still present and unchanged
+- [x] The schema comparison is an automated assertion, not a manual check
+- [x] The constraint tests list each boundary they check
+- [x] No test depends on execution order or leaves containers running
+- [x] Formatter check passes (`./mvnw spotless:check` in `java/`)
+- [x] `./mvnw verify` is green (unit, slice and integration tests)
+- [x] CRAP check on the changed files passes (`scripts/crap.sh --changed`, threshold 8.0; methods shown as N/A are not a pass)
+- [x] Coverage of the touched code meets the project minimum (line coverage at least 90%)
+- [x] Any difference from the .NET behaviour is logged in `migration/07-implementation/deviations.md` and matches an approved deviation
+- [x] Execution log below is filled in
 
 ## Execution log
-(Filled in by the executor: what was done, decisions, deviations, commands run, results.)
+Completed 2026-11-23. All definition-of-done items verified. No production code changed in this task.
+
+### Delivered (`java/src/test`, package `com.example.aitoolkit.persistence`)
+- `resources/db/ef-created/ef-created-schema.sql`: the fixture for "a database the .NET service has used": the `Up()` DDL of migration `20260130162434_AddPackageEntity` (both `Packages` and `SampleEntities`, both indexes), the `__EFMigrationsHistory` table with its row (`ProductVersion` `10.0.2`, read from the model snapshot), two `Packages` rows and one `SampleEntities` row inserted without ids (as EF Core does, so the identity sequences advance). It was written by hand from the C# migration in the form Npgsql generates, because `dotnet ef` is not installed here; no file under `source/` is read at test time.
+- `PostgresSchema` (helper): columns, primary key and unique constraints, indexes and table names from PostgreSQL's catalog. Not-null check constraints are left out of the comparison because their generated names contain object ids.
+- `SchemaEquivalenceIT` (5 tests, no Spring context): two PostgreSQL 16.16 containers, one created from the EF fixture and one created by Flyway V1. Checks that the EF table has exactly the 8 expected columns (so the comparison is not between two empties), that the Flyway table has the same columns (name, position, type, length, nullability, identity, precision), the same primary key `PK_Packages`, the same indexes (`IX_Packages_TrackingNumber` and `PK_Packages`, including their full definitions), and that the tracking number index is unique.
+- `ExistingEfSchemaIT` (6 tests, Spring on the EF-created database): Flyway baselines at version `1` as type `BASELINE` and has nothing pending; the only tables are `Packages`, `SampleEntities`, `__EFMigrationsHistory` and `flyway_schema_history`; `SampleEntities` keeps its 4 columns and its row; the EF history row is unchanged; the Java entity reads the two rows the .NET service wrote (all fields, the microsecond timestamp `...17:00:00.123456Z`, the null shipment reference); a new package gets an id above the existing ones. The context only starts because Hibernate `validate` accepts the EF-created schema.
+- `FlywaySchemaConstraintsIT` (23 tests, Spring on a Flyway-created database, rows inserted with plain SQL so application validation cannot hide a missing limit): the maximum accepted and one character more rejected for `TrackingNumber` 50, `ShipmentReference` 100, `OriginWarehouse` 200, `FinalDestination` 200, `CurrentStatus` 50 and `CreatedBy` 200 (12 cases); a `null` rejected in `TrackingNumber`, `OriginWarehouse`, `FinalDestination`, `CurrentStatus`, `CreatedAt` and `CreatedBy` (6 cases); a `null` accepted in `ShipmentReference`; a duplicate tracking number rejected (`DuplicateKeyException`); the id is generated and an explicit id is also accepted (identity "by default", like EF Core); `CreatedAt` is `timestamp with time zone`; Flyway recorded version 1 as successful.
+
+### Verification
+| Check | Result |
+|---|---|
+| `./mvnw -B spotless:apply`, then `verify` | BUILD SUCCESS, Spotless clean (26 files) |
+| tests | 39 unit and 63 integration, 0 failures; the 34 new tests ran in about 8 seconds, with three containers |
+| line coverage | 68 of 68 = 100% (unchanged: only tests were added) |
+| `scripts/crap.sh --changed` | exit 0: `No changed production Java files under java/src/main/java.` (nothing to measure) |
+| the new tests can fail | with `TrackingNumber` widened to `varchar(60)` in V1 on purpose, `FlywaySchemaConstraintsIT.rejectsAValueOneCharacterLongerThanTheMaximum` and `SchemaEquivalenceIT.flywayCreatesTheSameColumnsAsEfCore` failed; the script was restored from a copy (`git diff` empty) and the full build is green again |
+| no container left behind | `docker ps -a` shows no PostgreSQL container after the build |
+| order independence | each class has its own container; the constraint tests empty the table first; the EF-schema tests only read, apart from one insert whose assertion (`id` above the existing ids) does not depend on what other tests do |
+
+### Findings
+- The existing-database path works as designed in ADR-003: Flyway's `baseline-on-migrate` records version 1 and skips V1, Hibernate `validate` accepts the schema, and nothing else in the database is touched.
+- Flyway 12 moved the migration type: `MigrationInfo.getType()` returns `org.flywaydb.core.extensibility.MigrationType`; the constant is `org.flywaydb.core.api.CoreMigrationType.BASELINE`.
+- Testcontainers `withInitScript("classpath resource")` runs the fixture on startup, before the Spring context connects.
+- The IDE shows a "resource leak" hint on `new PostgreSQLContainer(...).withInitScript(...)`; it is a false positive, because the `@Container` extension closes the container.
+
+### Not covered here
+- Behaviour of the HTTP layer on these databases (T-013, T-020).
+- Reading rows through the future service; this task proves the entity and repository only.
+
+### Notes for later tasks
+- Three more PostgreSQL containers per build (about 9 seconds). If the integration test time becomes a problem, a shared container for the read-only classes is possible; not needed now.
