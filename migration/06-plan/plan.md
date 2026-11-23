@@ -22,8 +22,8 @@ Status: approved by the human on 2026-11-23.
 | T-007 | Data store selection and Flyway toggle | software-developer | 2 | T-006 | false | done |
 | T-008 | Package entity, repository and schema script | software-developer | 3 | T-007 | false | done |
 | T-009 | Persistence integration tests: existing schema and constraints | qa-engineer | 4 | T-008 | false | done |
-| T-010 | JSON serialization and routing configuration | software-developer | 2 | T-006 | false | todo |
-| T-011 | JWT decoder, claim rules and creator name | software-developer | 2 | T-006 | false | todo |
+| T-010 | JSON serialization and routing configuration | software-developer | 2 | T-006 | false | done |
+| T-011 | JWT decoder, claim rules and creator name | software-developer | 2 | T-006 | false | done |
 | T-012 | Create DTO rules and package service | software-developer | 4 | T-006, T-008 | false | todo |
 | T-013 | Packages controller | software-developer | 5 | T-010, T-011, T-012 | false | todo |
 | T-014 | Status, ping and health endpoints | software-developer | 3 | T-007, T-010 | false | todo |

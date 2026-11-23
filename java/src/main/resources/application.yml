@@ -10,6 +10,14 @@ spring:
     # An existing database created by the .NET migration is baselined at version 1 (ADR-003).
     baseline-on-migrate: true
     baseline-version: 1
+  jackson:
+    # JSON contract of the .NET service (ADR-007): camelCase names (the default for records and
+    # getters), PascalCase or any other casing accepted on input, nulls written, unknown input ignored.
+    mapper:
+      accept-case-insensitive-properties: true
+    default-property-inclusion: always
+    deserialization:
+      fail-on-unknown-properties: false
 
 # Mapping of the .NET log levels: Default -> root, Microsoft.AspNetCore -> the web framework.
 logging:

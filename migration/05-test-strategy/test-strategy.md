@@ -153,7 +153,7 @@ The approved ADRs contained statements that the evidence contradicted or complet
 | Feature | Gap | Evidence used instead | Approved by |
 |---|---|---|---|
 | F-004 | Default `take` of 50 was not observed in the first run | observed in T-005 (case `A.082`: 50 items) | resolved 2026-11-23 |
-| F-008 | A token without `iss`, without `aud`, or signed with an unexpected `typ` header was not probed; real identity-provider flow (metadata, key rotation) cannot be tested without a provider | observed in T-005: missing `iss` or `aud` gives `401` (cases `A.083`, `A.084`); short secrets rejected (`F.001`, `G.001`, `G.002`), exact key-size boundary still open; provider flow stays untested until Q-003 provides one | partly resolved 2026-11-23 |
+| F-008 | A token without `iss`, without `aud`, or signed with an unexpected `typ` header was not probed; real identity-provider flow (metadata, key rotation) cannot be tested without a provider | observed in T-005: missing `iss` or `aud` gives `401` (cases `A.083`, `A.084`); short secrets rejected (`F.001`, `G.001`, `G.002`), key-size boundary decided by the human on 2026-11-23 (HS256: 32 bytes; HS384 48 and HS512 64 inferred, pinned by T-011 tests); provider flow stays untested until Q-003 provides one | partly resolved 2026-11-23 |
 | F-007 | Unhealthy response was observed only with PostgreSQL stopped | PostgreSQL stop case in the Java integration test | n/a |
 | F-001 | Concurrent duplicate counts are non-deterministic | property assertions | n/a |
 | Infrastructure | no behavioural parity target | static validation and smoke test | n/a |

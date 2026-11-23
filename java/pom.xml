@@ -62,9 +62,21 @@
       <scope>runtime</scope>
     </dependency>
 
+    <!-- JWT bearer validation (ADR-005): Spring Security resource server with the Nimbus JOSE library. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
+
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- MVC test slice and MockMvc (in Spring Boot 4 they come with their own starter). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
       <scope>test</scope>
     </dependency>
     <!-- Real PostgreSQL for integration tests (Testcontainers 2 module names). -->
