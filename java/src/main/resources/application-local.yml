@@ -1,0 +1,10 @@
+# Local runs only (profile "local"). Never activate it in a deployed environment.
+# Mapping of the .NET Development log levels: Default Debug -> the application's own packages,
+# Microsoft.AspNetCore Information -> the web framework. The .NET development secret is not copied.
+auth:
+  require-https-metadata: false
+
+logging:
+  level:
+    com.example.aitoolkit: DEBUG
+    org.springframework.web: INFO

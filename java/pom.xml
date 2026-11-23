@@ -25,6 +25,8 @@
     <spotless.version>3.12.0</spotless.version>
     <!-- Must equal quality.coverage.minimum in migration/config.json -->
     <coverage.minimum>0.90</coverage.minimum>
+    <!-- Set to true by scripts/crap.sh: crap4java adds its own JaCoCo agent, and two agents crash the test JVM. -->
+    <crap.run>false</crap.run>
   </properties>
 
   <dependencies>
@@ -76,6 +78,9 @@
             <goals>
               <goal>prepare-agent</goal>
             </goals>
+            <configuration>
+              <skip>${crap.run}</skip>
+            </configuration>
           </execution>
           <execution>
             <id>report</id>

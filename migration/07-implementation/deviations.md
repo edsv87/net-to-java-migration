@@ -19,6 +19,7 @@ Source of the planned entries: `04-architecture/architecture.md` section 9 (appr
 | DEV-11 | F-004 (D-4) | With the in-memory provider, negative `skip` returns everything and negative `take` returns `[]` | Negative `skip` or `take` gives `500` with every store (as PostgreSQL does) | one rule for both stores | human, 2026-11-23 | planned | T-008, T-020 |
 | DEV-12 | F-015 (D-5) | JSON `Content-Type` is `application/json; charset=utf-8` | `application/json` without the charset suffix | Spring default | human, 2026-11-23 | planned | T-010, T-019 |
 | DEV-13 | F-015 (D-6) | `Server`, `Transfer-Encoding` and `Content-Length` behaviour of Kestrel | Not compared; the servlet container behaves differently | not part of the contract | human, 2026-11-23 | planned | T-019 |
+| DEV-14 | F-008, F-012, F-013 | `appsettings.json` ships placeholders as live defaults: an authority and issuer on a placeholder host, a placeholder symmetric signing secret and a database connection string with a password | The same placeholders are kept as the Java defaults | human decision 2026-11-23: keep the placeholders as defaults; the real values are injected at deployment from Key Vault | human, 2026-11-23 | withdrawn (no difference) | T-006 |
 
 ## Quirks preserved on purpose
 These are .NET behaviours that look like defects. They are reproduced, not fixed (behaviour-preservation guardrail). They are not deviations.

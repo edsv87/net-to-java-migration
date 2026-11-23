@@ -80,3 +80,7 @@ The auto-mode classifier denied three commands without a reason (running the set
 - T-004 (CI) runs on Linux, where the wrapper uses the native path: it needs `scripts/setup-crap4java.sh` and Maven on the PATH (preinstalled on GitHub-hosted runners).
 - Review `N/A` rows in production code before calling a task done (finding 3). This starts to matter with T-006, the first task with unit tests.
 - When committing: `git update-index --chmod=+x scripts/setup-crap4java.sh scripts/crap.sh`.
+
+### Defects found later in the wrapper (2026-11-23, while running T-006)
+- The test JVM crashed with two JaCoCo agents once unit tests existed (the project's and crap4java's). Fixed in `scripts/crap.sh` (`MAVEN_ARGS=-Dcrap.run=true`) and in the pom (`crap.run`); details in the T-006 log.
+- The wrapper now analyses production code only (`src/main/java`), because test classes always show `N/A`. This supersedes finding 4 above.

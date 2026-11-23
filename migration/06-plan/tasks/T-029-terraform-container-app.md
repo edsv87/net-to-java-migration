@@ -28,6 +28,7 @@ The Container App that runs the application image, with identity, secrets, probe
 
 ## Approach notes
 - A test of the variable names against the contract in `infrastructure.md` section 4 is part of the DoD.
+- The application defaults for `AUTH_SECRET`, `AUTH_AUTHORITY`, `AUTH_ISSUER` and `DATABASE_PASSWORD` are public .NET placeholders (T-006 decision). They must always be overridden here from Key Vault (secret references) or the variables, never left to the defaults.
 - `DATABASE_URL` uses the private DNS name of the server with TLS required.
 
 ## Definition of done

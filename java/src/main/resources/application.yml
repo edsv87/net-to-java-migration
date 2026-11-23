@@ -1,0 +1,11 @@
+# Settings are read from environment variables in deployed environments (see
+# migration/04-architecture/infrastructure.md, section 4). No secret belongs in this file.
+spring:
+  application:
+    name: aitoolkit-api
+
+# Mapping of the .NET log levels: Default -> root, Microsoft.AspNetCore -> the web framework.
+logging:
+  level:
+    root: INFO
+    org.springframework.web: WARN

@@ -32,6 +32,7 @@ Tokens are accepted or rejected exactly as the .NET JWT bearer handler does with
 ## Approach notes
 - Tests sign real tokens with the Nimbus library already on the classpath, and never contact the network (authority `http://127.0.0.1:9`).
 - Unit-level tests so CRAP sees the coverage: no Spring context needed for the decoder or the helper.
+- The default `auth.secret` is the public .NET placeholder (human decision, T-006): with no configuration the decoder is in secret mode with a known key, as in .NET. Real values are injected at deployment from Key Vault. A test that needs the "no secret" authority mode must set `auth.secret` to empty explicitly.
 
 ## Definition of done
 - [ ] Unit tests, one per observation: HS256 and HS384 accepted with a 48-byte secret; HS512 rejected with 48 bytes and accepted with 96; wrong signature, issuer and audience rejected; audience array accepted; no `exp` rejected; expired 2 minutes ago accepted and 6 minutes ago rejected; `nbf` +2 minutes accepted and +10 rejected; `alg: none` rejected
