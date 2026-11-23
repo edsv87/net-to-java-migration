@@ -51,8 +51,9 @@ class DataStorePostgresIT {
   }
 
   @Test
-  void runsFlywayWithoutAnyScriptYet() {
-    assertThat(flyway.info().all()).isEmpty();
+  void runsFlywayAndAppliesTheSchemaScript() {
+    assertThat(flyway.info().applied()).hasSize(1);
+    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
   }
 
   @Test
