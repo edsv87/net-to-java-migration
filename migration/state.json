@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "currentStage": "05",
-  "updatedAt": "2026-11-20T16:25:41Z",
-  "note": "Architecture approved by human (Azure Container Apps)",
+  "currentStage": "06",
+  "updatedAt": "2026-11-23T08:37:37Z",
+  "note": "Stage 05 amendments approved and applied; stage 06 (plan) is next",
   "stages": [
     {
       "id": "00",
@@ -26,7 +26,7 @@
     },
     {
       "id": "05",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "06",

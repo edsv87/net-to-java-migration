@@ -1,6 +1,6 @@
 # ADR-005: Spring Security OAuth2 resource server with URL-based rules
 
-- **Status:** accepted (approved by the human, 2026-11-20)
+- **Status:** accepted (approved by the human, 2026-11-20); amended 2026-11-23 (A-01, A-02)
 - **Date:** 2026-11-20
 - **Related:** F-008, F-009, Q-003, Q-009, Q-010, C-004
 
@@ -28,3 +28,11 @@ Option 1, in the security component.
 - Differences: Spring Security adds standard response headers (cache control, content type options, frame options) that .NET does not send. Accepted: they are not part of the API contract.
 - Algorithm support: tokens signed with HMAC-SHA algorithms other than the one configured for the decoder would be rejected. Which algorithms .NET accepts here is confirmed in stage 05 (Q-009).
 - Option 2 rejected: it spreads the rules over the controllers and cannot give the "ignore tokens on open endpoints" behaviour from a single list. Option 3 rejected: security code should not be hand-written.
+
+## Amendment (A-01, A-02, stage 05 reference run, approved 2026-11-23)
+Evidence: `05-test-strategy/test-strategy.md` (RR-14 to RR-18). Where this section differs from the text above, this section applies.
+
+- **Creator name (A-01):** taken from the `unique_name` claim of a JWT principal, not from `name`. The claims `name`, `sub`, `preferred_username` and the long claim-type URI do not provide a name. When both `name` and `unique_name` are present, `unique_name` is used. A missing claim gives `System`. **A present but empty `unique_name` gives an empty creator name** (not `System`), exactly as .NET does. The anonymous principal never provides a name.
+- **Decoder (A-02):** the algorithm is chosen by the token header from the HMAC family `HS256`, `HS384` and `HS512`; the key is the UTF-8 bytes of the secret; an `HS512` token is rejected when the key is shorter than 512 bits (this rule gives the observed .NET behaviour: rejected with a 48-byte secret, accepted with a 96-byte secret). `alg: none` and every other algorithm are rejected. A single-algorithm decoder from the framework is therefore not enough; the security component uses a small key selector that supports the three algorithms (problem: one decoder must accept three algorithms; plain alternative: the framework's single-algorithm secret-key decoder, rejected because it accepts only one).
+- **Claim rules (A-02):** `exp` is required; clock skew is 5 minutes for both `exp` and `nbf`; `iss` must equal `auth.issuer`; `aud` may be a string or an array and must contain `auth.audience`. With a secret set, validation never contacts the authority (it works with an unreachable or empty authority). Without a secret, the lazily created authority decoder from the original decision applies.
+- **Challenge (A-02):** an unauthenticated request to a protected endpoint gets `401` with an empty body and `WWW-Authenticate: Bearer` when no credentials or an unsupported scheme (such as `Basic`) were sent, and `WWW-Authenticate: Bearer error="invalid_token"` when a bearer token was rejected. The `error_description` text is not reproduced (deviation D-2). The `Bearer` scheme is matched case-insensitively and tokens are read only from the `Authorization` header (a token in the query string is ignored).

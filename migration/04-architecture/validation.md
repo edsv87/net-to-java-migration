@@ -45,9 +45,9 @@ Mechanical checks run on the documents: 16 of 16 inventory features appear in th
 |---|---|---|---|
 | V-1 | Spring Security answers `401` for a bad token even on open endpoints; .NET ignores it there | medium | designed out: tokens are evaluated only on protected endpoints (ADR-005); needs a test in stage 05/06 |
 | V-2 | Spring Security matchers are case-sensitive by default and could be bypassed with a different path casing | high if unaddressed | designed out: case-insensitive matching for MVC and security (ADR-005, ADR-007); needs an explicit test |
-| V-3 | Several contract details are only `inferred` from framework defaults (validation body, `Location` casing, serialization precision, non-ASCII digits, redirect status) | medium | not a design failure; stage 05 captures real .NET responses before implementation (Q-010); residual differences become approved deviations |
+| V-3 | Several contract details are only `inferred` from framework defaults (validation body, `Location` casing, serialization precision, non-ASCII digits, redirect status) | medium | resolved in stage 05: observed in a real run and folded into amendments A-03 to A-08; remaining differences are approved deviations D-1 to D-6 |
 | V-4 | Application-level HTTPS redirect duplicates the Container Apps ingress redirect | low | accepted as defence in depth and as the preserved .NET rule (ADR-012) |
-| V-5 | JWT behaviour details unknown: authority plus secret, accepted algorithms, name claim | medium | design isolates them in the decoder and the principal-name rule; confirmed in stage 05 (Q-009) |
+| V-5 | JWT behaviour details unknown: authority plus secret, accepted algorithms, name claim | medium | resolved in stage 05: the name claim is `unique_name`, HS256/384/512 with a key-size rule, no authority contact when a secret is set (amendments A-01, A-02) |
 | V-6 | Local anonymous mode is a security-relevant addition | medium | guarded so it cannot start outside the `local` profile; approved by the human (ADR-006) |
 | V-7 | Hosting choice and network isolation were my proposal, not stated by the human | medium | resolved: the human chose Azure Container Apps; private networking kept (ADR-013) |
 
@@ -55,3 +55,16 @@ No open failures. V-1, V-2, V-3 and V-5 carry a requirement into the test strate
 
 ## Human approval
 Approved on 2026-11-20 with one change: hosting is Azure Container Apps. The documents were updated accordingly (ADR-013, ADR-012, `infrastructure.md`, `architecture.md`).
+
+## Re-validation after the stage 05 amendments (2026-11-23)
+The amendments A-01 to A-08 change the content of ADR-005, ADR-007, ADR-010 and ADR-012. They add no component, dependency or technology. Checks repeated:
+- [x] **pass** Feature allocation unchanged (`traceability.md`): every feature still has a primary component.
+- [x] **pass** Simplicity: the only new element is a small multi-algorithm key selector in C-004. Problem: one decoder must accept HS256, HS384 and HS512 with a key-size rule. Plain alternative: the framework's single-algorithm secret-key decoder, which accepts only one algorithm. Everything else (timestamp format, Unicode pattern, routing tolerance, problem body) is configuration or a few lines in existing components.
+- [x] **pass** Constraints and contracts: each amendment moves the Java design closer to the recorded .NET behaviour (guardrail: behaviour preservation).
+- [x] **pass** Differences from .NET are listed (`architecture.md` section 9, items 9 to 14) and approved.
+
+| ID | Finding | Severity | Resolution |
+|---|---|---|---|
+| V-8 | ADR-005 named the wrong identity claim and a single-algorithm decoder | medium | corrected by A-01 and A-02 |
+| V-9 | ADR-012 redirected by default, .NET does not without an HTTPS port | medium | corrected by A-03 |
+| V-10 | ADR-007 listed routing and format details as inferred | low | confirmed and completed by A-04 to A-08 |

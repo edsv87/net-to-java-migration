@@ -42,7 +42,7 @@ The application reads these settings (environment variables in Azure and Compose
 | `DATABASE_PASSWORD` | database password | Key Vault secret reference |
 | `AUTH_AUTHORITY`, `AUTH_AUDIENCE`, `AUTH_ISSUER`, `AUTH_REQUIRE_HTTPS_METADATA` | JWT validation | environment variables (placeholders until an identity provider exists) |
 | `AUTH_SECRET` | symmetric key for token validation | Key Vault secret reference |
-| `SECURITY_REQUIRE_HTTPS` | HTTP to HTTPS redirect (ADR-012) | environment variable, default true |
+| `SECURITY_HTTPS_PORT` | HTTPS port for the application-level redirect (ADR-012, A-03); unset means no redirect | not set in Azure: the Container Apps ingress redirects |
 | `AUTH_LOCAL_ANONYMOUS_ACCESS` | local anonymous mode (ADR-006) | never set in Azure |
 | `OPENAPI_ENABLED` | publish the OpenAPI document (ADR-011) | environment variable |
 | `LOGGING_LEVEL_*` | log levels | environment variables if needed |

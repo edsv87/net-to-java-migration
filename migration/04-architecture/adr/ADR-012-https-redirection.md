@@ -1,6 +1,6 @@
 # ADR-012: Preserve HTTP to HTTPS redirection
 
-- **Status:** accepted (approved by the human, 2026-11-20)
+- **Status:** accepted (approved by the human, 2026-11-20); amended 2026-11-23 (A-03)
 - **Date:** 2026-11-20
 - **Related:** F-015, Q-012, C-004
 
@@ -23,3 +23,11 @@ Option 1.
 - Same observable rule as .NET: HTTP gets redirected, HTTPS works.
 - The exact redirect status and target form are confirmed in stage 05 against a real .NET response (Q-010).
 - Option 2 loses the behaviour when the app runs elsewhere. Option 3 needs certificates and a second port for no benefit on Azure.
+
+## Amendment (A-03, stage 05 reference run, approved 2026-11-23)
+Evidence: `05-test-strategy/test-strategy.md` (RR-19). Where this section differs from the text above, this section applies.
+
+- The property `security.require-https` (default `true`) is replaced by **`security.https-port`**. When it is **unset (the default) the application does not redirect**: .NET serves plain HTTP when no HTTPS port is configured. When it is set, every plain-HTTP request (all methods, all paths including `/health`) receives `307` with `Location: https://<request host>[:<port>]<path><query>`; the port is omitted when it is 443 (`inferred`, one more capture case).
+- `X-Forwarded-Proto` is ignored by default, as in .NET. Forwarded-header processing is enabled only by platform configuration.
+- On Azure Container Apps the ingress disallows insecure connections and performs the redirect, so `security.https-port` stays unset there and the application does not redirect (the same arrangement .NET uses when hosted behind TLS termination).
+- The `local` profile needs no special setting, because the default is already "no redirect".

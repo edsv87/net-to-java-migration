@@ -1,6 +1,6 @@
 # ADR-010: Hand-written plain-text health endpoint
 
-- **Status:** accepted (approved by the human, 2026-11-20)
+- **Status:** accepted (approved by the human, 2026-11-20); amended 2026-11-23 (A-06)
 - **Date:** 2026-11-20
 - **Related:** F-007, C-001
 
@@ -19,3 +19,8 @@ Option 1: a controller method that opens a connection from the `DataSource`, che
 - The body and status codes match the .NET contract and the existing test (`HealthCheck_ReturnsHealthy` expects the text `Healthy`).
 - No Actuator dependency and no extra management endpoints exposed.
 - Option 2 changes the body format; option 3 needs more code than option 1.
+
+## Amendment (A-06, stage 05 reference run, approved 2026-11-23)
+Evidence: `05-test-strategy/test-strategy.md` (RR-11). Where this section differs from the text above, this section applies.
+
+- Both the `200` and the `503` responses use `Content-Type: text/plain` without a charset and carry `Cache-Control: no-store, no-cache`, `Pragma: no-cache` and `Expires: Thu, 01 Jan 1970 00:00:00 GMT`.

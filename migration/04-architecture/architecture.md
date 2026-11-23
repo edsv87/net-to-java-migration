@@ -1,6 +1,6 @@
 # Target architecture
 
-Status: approved by the human on 2026-11-20. Hosting was changed from the proposed App Service to Azure Container Apps.
+Status: approved by the human on 2026-11-20. Hosting was changed from the proposed App Service to Azure Container Apps. Amended on 2026-11-23 after the stage 05 reference run (A-01 to A-08, D-1 to D-6, section 12).
 
 ## 1. Summary and mode
 - **Mode:** mirror (ADR-001). No hard constraints in `config.json`.
@@ -177,14 +177,20 @@ All were approved by the human on 2026-11-20. Each becomes an entry in `07-imple
 | 5 | Spring Security adds standard response headers | framework default | ADR-005 |
 | 6 | `IPackageService` interface not carried over; `Package` class named `PackageEntity`; unused `UpdateAsync` not ported | simplicity guardrail, name clash with `java.lang.Package` | ADR-009, ADR-003 |
 | 7 | Startup log line naming the data store in use (addition) | makes a silent fallback visible | ADR-004 |
-| 8 | Possible residual formatting differences (fractional-second digits in timestamps, non-ASCII digits in the tracking pattern, whitespace-only required fields) | framework behaviour; captured and tested in stage 05 before implementation | ADR-007 |
+| 8 | Formatting details (fractional-second digits, non-ASCII digits in the tracking pattern, whitespace-only fields) | resolved by the reference run: matched exactly (amendments A-05, A-07) | ADR-007 |
+| 9 | The text of the JSON parse error under `errors["$"]` is Java parser text (structure and keys are identical) | D-1; the text is produced by the .NET JSON library | ADR-007 |
+| 10 | `WWW-Authenticate` has `error="invalid_token"` but not the .NET `error_description` text | D-2; produced by the .NET token library | ADR-005 |
+| 11 | `HEAD` and `OPTIONS` on existing routes are answered by Spring defaults; .NET answers `405` | D-3; no known client depends on it | ADR-007 |
+| 12 | Negative `skip`/`take` with the in-memory fallback gives `500` (PostgreSQL behaviour); .NET's in-memory provider is lenient | D-4; one rule for both stores | ADR-009 |
+| 13 | JSON `Content-Type` has no `charset` suffix | D-5; Spring default | ADR-007 |
+| 14 | `Server`, `Transfer-Encoding`, `Content-Length` and Spring Security default headers differ | D-6; not part of the contract | ADR-005 |
 
 ## 10. Risks and unsupported technology
 | Item | Impact | Decision |
 |---|---|---|
 | No unsupported .NET technology | none | n/a |
-| JWT behaviour with both authority and secret, algorithm support, name claim (Q-009) | authentication parity | reference run in stage 05; design allows adjusting the decoder and the name claim without structural change |
-| Framework-default contract details (Q-010) | parity of bodies, headers, route tolerance | reference run in stage 05, expressed as tests before implementation |
+| JWT behaviour with both authority and secret, algorithm support, name claim (Q-009) | authentication parity | resolved by the stage 05 reference run; amendments A-01 and A-02 (ADR-005) |
+| Framework-default contract details (Q-010) | parity of bodies, headers, route tolerance | resolved for everything probed; amendments A-03 to A-08; remaining gaps in the test strategy section 12 |
 | Spring Security rejects bad tokens on open endpoints by default | would differ from .NET | tokens are evaluated only on protected endpoints (ADR-005) and covered by a test |
 | Case-sensitive security matching would allow a bypass | security | matchers must be case-insensitive, tested explicitly (ADR-005, ADR-007) |
 | Identity provider missing | cannot run real end-to-end authentication | secret-based validation and test tokens until a provider exists (Q-003) |
@@ -198,3 +204,20 @@ All were approved by the human on 2026-11-20. Each becomes an entry in `07-imple
 4. Startup log line naming the data store in use: approved.
 5. The Spring Boot version is chosen at implementation time as the newest stable release supporting Java 21 (ADR-002).
 6. Still to confirm before any plan or apply: Azure SKUs and region, subscription and federation details.
+7. Stage 05 amendments A-01 to A-08, deviations D-1 to D-6 and the preserved non-ASCII digit quirk (Q-015, Q-016, Q-017): approved on 2026-11-23.
+
+## 12. Amendments from the stage 05 reference run (approved 2026-11-23)
+The reference run of the .NET application (`05-test-strategy/reference-run`) replaced several `inferred` statements with observations. The detail of each amendment is in a dated section at the end of the ADR named below.
+
+| ID | Amendment | ADR |
+|---|---|---|
+| A-01 | Creator name from the `unique_name` claim (not `name`); empty value kept; missing gives `System` | ADR-005 |
+| A-02 | JWT decoder: HS256/384/512 by header with the 512-bit key rule for HS512, `exp` required, 5 minutes of skew for `exp` and `nbf`, `aud` string or array, no authority contact when a secret is set, challenge header forms | ADR-005 |
+| A-03 | HTTPS redirect only when `security.https-port` is set (default unset); `307` to the HTTPS URL; forwarded headers off by default; no application redirect on Container Apps | ADR-012 |
+| A-04 | Routing: case-insensitive, trailing slash accepted, integer id route emulation, `405` with `Allow` | ADR-007 |
+| A-05 | Timestamps with up to 7 fractional digits and `Z` | ADR-007 |
+| A-06 | Health: `text/plain` without charset and no-cache headers | ADR-010 |
+| A-07 | Tracking number pattern accepts Unicode decimal digits | ADR-007 |
+| A-08 | Validation problem body with PascalCase keys, `createDto` and `$` keys, `traceId`, `415` shape | ADR-007 |
+
+Components affected: C-004 (A-01, A-02, A-03), C-001 (A-04, A-06, A-07, A-08), C-005 (A-04, A-05). No component, dependency or technology was added or removed.

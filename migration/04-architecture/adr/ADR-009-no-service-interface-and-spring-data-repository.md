@@ -1,6 +1,6 @@
 # ADR-009: No interface for the package service; Spring Data repository with offset paging
 
-- **Status:** accepted (approved by the human, 2026-11-20)
+- **Status:** accepted (approved by the human, 2026-11-20); amended 2026-11-23 (D-4)
 - **Date:** 2026-11-20
 - **Related:** F-001 to F-004, C-002, C-003
 
@@ -23,3 +23,8 @@ Option 1.
 ## Consequences
 - Two fewer interfaces than the source with no loss of testability.
 - Option 2 rejected: it creates an abstraction with one implementation. Option 3 rejected: more code than a small `Pageable`.
+
+## Amendment (D-4, stage 05 reference run, approved 2026-11-23)
+Evidence: `05-test-strategy/test-strategy.md` (RR-09). Where this section differs from the text above, this section applies.
+
+- Confirmed: with PostgreSQL a negative `skip` or `take` gives `500` with `{"error":"An error occurred while retrieving packages","details":null}`; `take=0` gives `[]`; `skip` beyond the data gives `[]`. The `Pageable` rejects negative values for every store, so the in-memory fallback also answers `500`, whereas .NET's in-memory provider is lenient (negative `skip` returns everything, negative `take` returns `[]`). This difference is deviation D-4.

@@ -1,0 +1,3043 @@
+{
+  "meta": {
+    "date": "2026-11-23T08:33:28.744Z",
+    "dotnetSdk": "11.0.100",
+    "environment": "Production",
+    "note": "tokens and secrets are random per run and not recorded"
+  },
+  "scenarios": [
+    {
+      "name": "A",
+      "env": {
+        "Database__ConnectionString": "InMemory",
+        "Auth__Secret": "<redacted>",
+        "Auth__Issuer": "probe-issuer",
+        "Auth__Audience": "probe-audience",
+        "Auth__Authority": "http://127.0.0.1:9",
+        "Auth__RequireHttpsMetadata": "false"
+      },
+      "probes": [
+        {
+          "id": "A.001",
+          "label": "register without token",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "none",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.002",
+          "label": "register with garbage token",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\""
+          },
+          "body": ""
+        },
+        {
+          "id": "A.003",
+          "label": "register valid, generated number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "shipmentReference": "SHIP-1"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-95908",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":1,\"trackingNumber\":\"PKG-95908\",\"shipmentReference\":\"SHIP-1\",\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:33.508219Z\"}",
+          "logs": [
+            "Package PKG-95908 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.004",
+          "label": "register custom number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": "PKG-12345"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-12345",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:35.8643002Z\"}",
+          "logs": [
+            "Package PKG-12345 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.005",
+          "label": "register duplicate number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": "PKG-12345"
+            }
+          },
+          "status": 409,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"Tracking number must be unique\",\"details\":\"Tracking number must be unique\"}"
+        },
+        {
+          "id": "A.006",
+          "label": "invalid tracking INVALID123",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": "INVALID123"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"TrackingNumber\":[\"Tracking number must follow format: PKG-XXXXX\"]},\"traceId\":\"00-9cdaedc2ad0de4553045a8a1eec46be2-a6cd00cff8342942-00\"}"
+        },
+        {
+          "id": "A.007",
+          "label": "empty tracking number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": ""
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-26941",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":3,\"trackingNumber\":\"PKG-26941\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0818218Z\"}"
+        },
+        {
+          "id": "A.008",
+          "label": "whitespace tracking number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": "  "
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"TrackingNumber\":[\"Tracking number must follow format: PKG-XXXXX\"]},\"traceId\":\"00-4f567ea40a44cca44d12302f258b681a-ecffc6e698d7210e-00\"}"
+        },
+        {
+          "id": "A.009",
+          "label": "lowercase tracking number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": "pkg-12347"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"TrackingNumber\":[\"Tracking number must follow format: PKG-XXXXX\"]},\"traceId\":\"00-4f50ba4cdd8c4834348a9881db34a92e-85d95c7fb4816886-00\"}"
+        },
+        {
+          "id": "A.010",
+          "label": "fullwidth digits tracking number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": "PKG-１２３４５"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-%EF%BC%91%EF%BC%92%EF%BC%93%EF%BC%94%EF%BC%95",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":4,\"trackingNumber\":\"PKG-１２３４５\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0903702Z\"}"
+        },
+        {
+          "id": "A.011",
+          "label": "arabic-indic digits tracking number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": "PKG-٠١٢٣٤"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-%D9%A0%D9%A1%D9%A2%D9%A3%D9%A4",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":5,\"trackingNumber\":\"PKG-٠١٢٣٤\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0938684Z\"}"
+        },
+        {
+          "id": "A.012",
+          "label": "trailing newline tracking number",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "trackingNumber": "PKG-12348\n"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"TrackingNumber\":[\"Tracking number must follow format: PKG-XXXXX\"]},\"traceId\":\"00-1844121f6279dcb9a91487e9ca63e39e-1ad4c8d819d3633c-00\"}"
+        },
+        {
+          "id": "A.013",
+          "label": "missing originWarehouse",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"OriginWarehouse\":[\"Origin warehouse is required\"]},\"traceId\":\"00-d8ecbea666ae4179bdbf0449ed41fca7-18616db5df67aea0-00\"}"
+        },
+        {
+          "id": "A.014",
+          "label": "empty originWarehouse",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"OriginWarehouse\":[\"Origin warehouse is required\"]},\"traceId\":\"00-4c9a53c3b310ab21f06dcb7e66fb93f5-768661ace7489508-00\"}"
+        },
+        {
+          "id": "A.015",
+          "label": "whitespace originWarehouse",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "   ",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"OriginWarehouse\":[\"Origin warehouse is required\"]},\"traceId\":\"00-c9c6136bdd674b9b614c72a5d36827e4-a831c07a136f01ca-00\"}"
+        },
+        {
+          "id": "A.016",
+          "label": "null originWarehouse",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": null,
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"OriginWarehouse\":[\"Origin warehouse is required\"]},\"traceId\":\"00-42ad59cfe059695ed92294508977ac69-5f48513cdb1a04ca-00\"}"
+        },
+        {
+          "id": "A.017",
+          "label": "originWarehouse 201 chars",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"OriginWarehouse\":[\"The field OriginWarehouse must be a string or array type with a maximum length of '200'.\"]},\"traceId\":\"00-4de48ddb17232493b09f44cd68c157c5-cb5a8248a7cc493a-00\"}"
+        },
+        {
+          "id": "A.018",
+          "label": "originWarehouse exactly 200 chars",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-50168",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":6,\"trackingNumber\":\"PKG-50168\",\"shipmentReference\":null,\"originWarehouse\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1147508Z\"}"
+        },
+        {
+          "id": "A.019",
+          "label": "shipmentReference 101 chars",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "shipmentReference": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"ShipmentReference\":[\"The field ShipmentReference must be a string or array type with a maximum length of '100'.\"]},\"traceId\":\"00-3dccbb007fd045aba21463f8ad90ea9b-10155eca8be308bb-00\"}"
+        },
+        {
+          "id": "A.020",
+          "label": "PascalCase property names",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "OriginWarehouse": "Pascal Hub",
+              "FinalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-26844",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":7,\"trackingNumber\":\"PKG-26844\",\"shipmentReference\":null,\"originWarehouse\":\"Pascal Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1183465Z\"}"
+        },
+        {
+          "id": "A.021",
+          "label": "unknown extra property",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub",
+              "unexpected": 1,
+              "createdBy": "mallory",
+              "currentStatus": "Delivered"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-92660",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":8,\"trackingNumber\":\"PKG-92660\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1201952Z\"}"
+        },
+        {
+          "id": "A.022",
+          "label": "malformed JSON",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "content-type": "application/json",
+              "authorization": "<token>"
+            },
+            "body": "{"
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"$\":[\"Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1.\"],\"createDto\":[\"The createDto field is required.\"]},\"traceId\":\"00-39bbfcabb825e8bab2996e04a638cc8b-8d6a6bc11ecb1a38-00\"}"
+        },
+        {
+          "id": "A.023",
+          "label": "empty body with JSON content type",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "content-type": "application/json",
+              "authorization": "<token>"
+            },
+            "body": ""
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"\":[\"A non-empty request body is required.\"],\"createDto\":[\"The createDto field is required.\"]},\"traceId\":\"00-4ca1e9fa0cda764354791b2bf367960b-4e736aff0ff36263-00\"}"
+        },
+        {
+          "id": "A.024",
+          "label": "text/plain content type",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "content-type": "text/plain",
+              "authorization": "<token>"
+            },
+            "body": "{\"originWarehouse\":\"a\",\"finalDestination\":\"b\"}"
+          },
+          "status": 415,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.16\",\"title\":\"Unsupported Media Type\",\"status\":415,\"traceId\":\"00-39240a2eb92fad9006b11229606c1f6a-b0df323e52668bd1-00\"}"
+        },
+        {
+          "id": "A.025",
+          "label": "wrong type for field",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "content-type": "application/json",
+              "authorization": "<token>"
+            },
+            "body": "{\"originWarehouse\":5,\"finalDestination\":\"b\"}"
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"createDto\":[\"The createDto field is required.\"],\"$.originWarehouse\":[\"The JSON value could not be converted to System.String. Path: $.originWarehouse | LineNumber: 0 | BytePositionInLine: 20.\"]},\"traceId\":\"00-eb6e72013273f69d8f97b1793d8a5a39-c07020d58455b7d2-00\"}"
+        },
+        {
+          "id": "A.026",
+          "label": "track existing, no token",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/track/PKG-12345",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:35.8643002Z\"}"
+        },
+        {
+          "id": "A.027",
+          "label": "track unknown",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/track/PKG-00000",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"Package not found\",\"details\":\"No package found with tracking number: PKG-00000\"}"
+        },
+        {
+          "id": "A.028",
+          "label": "track existing with garbage token",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/track/PKG-12345",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:35.8643002Z\"}"
+        },
+        {
+          "id": "A.029",
+          "label": "track existing with expired token",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/track/PKG-12345",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:35.8643002Z\"}"
+        },
+        {
+          "id": "A.030",
+          "label": "track path in other casing",
+          "request": {
+            "method": "GET",
+            "path": "/API/PACKAGES/TRACK/PKG-12345",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:35.8643002Z\"}"
+        },
+        {
+          "id": "A.031",
+          "label": "track trailing slash",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/track/PKG-12345/",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:35.8643002Z\"}"
+        },
+        {
+          "id": "A.032",
+          "label": "track lowercase number",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/track/pkg-12345",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"Package not found\",\"details\":\"No package found with tracking number: pkg-12345\"}"
+        },
+        {
+          "id": "A.033",
+          "label": "get by id without token",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/1",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.034",
+          "label": "get by id 1",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/1",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":1,\"trackingNumber\":\"PKG-95908\",\"shipmentReference\":\"SHIP-1\",\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:33.508219Z\"}"
+        },
+        {
+          "id": "A.035",
+          "label": "get by id unknown",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/99999",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"Package not found\",\"details\":\"No package found with ID: 99999\"}"
+        },
+        {
+          "id": "A.036",
+          "label": "get by id non-integer",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/abc",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 404,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.037",
+          "label": "get by id negative",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/-1",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"Package not found\",\"details\":\"No package found with ID: -1\"}"
+        },
+        {
+          "id": "A.038",
+          "label": "get by id overflow",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/99999999999",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 404,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.039",
+          "label": "get by id decimal",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/1.5",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 404,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.040",
+          "label": "list without token",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.041",
+          "label": "list default",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[{\"id\":8,\"trackingNumber\":\"PKG-92660\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1201952Z\"},{\"id\":7,\"trackingNumber\":\"PKG-26844\",\"shipmentReference\":null,\"originWarehouse\":\"Pascal Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1183465Z\"},{\"id\":6,\"trackingNumber\":\"PKG-50168\",\"shipmentReference\":null,\"originWarehouse\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1147508Z\"},{\"id\":5,\"trackingNumber\":\"PKG-٠١٢٣٤\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0938684Z\"},{\"id\":4,\"trackingNumber\":\"PKG-１２３４５\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0903702Z\"},{\"id\":3,\"trackingNumber\":\"PKG-26941\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0818218Z\"},{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentS"
+        },
+        {
+          "id": "A.042",
+          "label": "list skip=1 take=2",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?skip=1&take=2",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[{\"id\":7,\"trackingNumber\":\"PKG-26844\",\"shipmentReference\":null,\"originWarehouse\":\"Pascal Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1183465Z\"},{\"id\":6,\"trackingNumber\":\"PKG-50168\",\"shipmentReference\":null,\"originWarehouse\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1147508Z\"}]"
+        },
+        {
+          "id": "A.043",
+          "label": "list take=0",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?take=0",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[]"
+        },
+        {
+          "id": "A.044",
+          "label": "list skip=-1",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?skip=-1",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[{\"id\":8,\"trackingNumber\":\"PKG-92660\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1201952Z\"},{\"id\":7,\"trackingNumber\":\"PKG-26844\",\"shipmentReference\":null,\"originWarehouse\":\"Pascal Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1183465Z\"},{\"id\":6,\"trackingNumber\":\"PKG-50168\",\"shipmentReference\":null,\"originWarehouse\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1147508Z\"},{\"id\":5,\"trackingNumber\":\"PKG-٠١٢٣٤\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0938684Z\"},{\"id\":4,\"trackingNumber\":\"PKG-１２３４５\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0903702Z\"},{\"id\":3,\"trackingNumber\":\"PKG-26941\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0818218Z\"},{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentS"
+        },
+        {
+          "id": "A.045",
+          "label": "list take=-1",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?take=-1",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[]"
+        },
+        {
+          "id": "A.046",
+          "label": "list skip=abc",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?skip=abc",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"skip\":[\"The value 'abc' is not valid.\"]},\"traceId\":\"00-a8f29e85b82db10a63ca41cfd9249466-d992b52cecb5ab6c-00\"}"
+        },
+        {
+          "id": "A.047",
+          "label": "list take=abc",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?take=abc",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 400,
+          "headers": {
+            "content-type": "application/problem+json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"take\":[\"The value 'abc' is not valid.\"]},\"traceId\":\"00-8e42862b8c2918cee21b022f7d44accd-a9c343a218acc492-00\"}"
+        },
+        {
+          "id": "A.048",
+          "label": "list skip=99999",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?skip=99999",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[]"
+        },
+        {
+          "id": "A.049",
+          "label": "list trailing slash",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[{\"id\":8,\"trackingNumber\":\"PKG-92660\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1201952Z\"},{\"id\":7,\"trackingNumber\":\"PKG-26844\",\"shipmentReference\":null,\"originWarehouse\":\"Pascal Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1183465Z\"},{\"id\":6,\"trackingNumber\":\"PKG-50168\",\"shipmentReference\":null,\"originWarehouse\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.1147508Z\"},{\"id\":5,\"trackingNumber\":\"PKG-٠١٢٣٤\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0938684Z\"},{\"id\":4,\"trackingNumber\":\"PKG-１２３４５\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0903702Z\"},{\"id\":3,\"trackingNumber\":\"PKG-26941\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.0818218Z\"},{\"id\":2,\"trackingNumber\":\"PKG-12345\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentS"
+        },
+        {
+          "id": "A.050",
+          "label": "list take=500 after 105 more packages",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?take=500",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[{\"id\":113,\"trackingNumber\":\"PKG-75973\",\"shipmentReference\":null,\"originWarehouse\":\"Bulk 104\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.509498Z\"},{\"id\":112,\"trackingNumber\":\"PKG-75032\",\"shipmentReference\":null,\"originWarehouse\":\"Bulk 103\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.5057838Z\"},{\"id\":111,\"trackingNumber\":\"PKG-24263\",\"shipmentReference\":null,\"originWarehouse\":\"Bulk 102\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.5028565Z\"},{\"id\":110,\"trackingNumber\":\"PKG-99044\",\"shipmentReference\":null,\"originWarehouse\":\"Bulk 101\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.5000961Z\"},{\"id\":109,\"trackingNumber\":\"PKG-38091\",\"shipmentReference\":null,\"originWarehouse\":\"Bulk 100\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.4976024Z\"},{\"id\":108,\"trackingNumber\":\"PKG-90438\",\"shipmentReference\":null,\"originWarehouse\":\"Bulk 99\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.4863046Z\"},{\"id\":107,\"trackingNumber\":\"PKG-18652\",\"shipmentReference\":null,\"originWarehouse\":\"Bulk 98\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.4839516Z\"},{\"id\":106,\"trackingNumber\":\"PKG-90684\",\"shipmentReference\":null,\"originWarehouse\":\"Bulk 97\",\"finalDestination\":\"Berlin Hub\",\"currentStatu",
+          "derived": {
+            "count": 100
+          }
+        },
+        {
+          "id": "A.051",
+          "label": "status",
+          "request": {
+            "method": "GET",
+            "path": "/api/status",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"status\":\"Running\",\"timestamp\":\"2026-11-23T08:33:36.5195496Z\",\"version\":\"1.0.0\"}"
+        },
+        {
+          "id": "A.052",
+          "label": "ping",
+          "request": {
+            "method": "GET",
+            "path": "/api/status/ping",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"message\":\"pong\"}"
+        },
+        {
+          "id": "A.053",
+          "label": "health",
+          "request": {
+            "method": "GET",
+            "path": "/health",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store, no-cache",
+            "content-type": "text/plain",
+            "expires": "Thu, 01 Jan 1970 00:00:00 GMT",
+            "pragma": "no-cache",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "Healthy"
+        },
+        {
+          "id": "A.054",
+          "label": "unknown path",
+          "request": {
+            "method": "GET",
+            "path": "/nope",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 404,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.055",
+          "label": "unknown path under api",
+          "request": {
+            "method": "GET",
+            "path": "/api/nothing",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 404,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.056",
+          "label": "DELETE on packages (method not allowed)",
+          "request": {
+            "method": "DELETE",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 405,
+          "headers": {
+            "allow": "GET, POST",
+            "content-length": "0",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.057",
+          "label": "POST on status (method not allowed)",
+          "request": {
+            "method": "POST",
+            "path": "/api/status",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 405,
+          "headers": {
+            "allow": "GET",
+            "content-length": "0",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.058",
+          "label": "OPTIONS on packages",
+          "request": {
+            "method": "OPTIONS",
+            "path": "/api/packages",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 405,
+          "headers": {
+            "allow": "GET, POST",
+            "content-length": "0",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.059",
+          "label": "HEAD on status",
+          "request": {
+            "method": "HEAD",
+            "path": "/api/status",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 405,
+          "headers": {
+            "allow": "GET",
+            "connection": "close",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.060",
+          "label": "auth: HS256 valid, name=alice",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-53718",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":114,\"trackingNumber\":\"PKG-53718\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.5420381Z\"}",
+          "logs": [
+            "Package PKG-53718 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.061",
+          "label": "auth: HS384 valid",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-25179",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":115,\"trackingNumber\":\"PKG-25179\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:36.7095735Z\"}",
+          "logs": [
+            "Package PKG-25179 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.062",
+          "label": "auth: HS512 valid",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The signature key was not found\""
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.063",
+          "label": "auth: wrong signature",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The signature key was not found\""
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.064",
+          "label": "auth: wrong issuer",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The issuer 'other' is invalid\""
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.065",
+          "label": "auth: wrong audience",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The audience 'other' is invalid\""
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.066",
+          "label": "auth: audience as array containing the right one",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-46690",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":116,\"trackingNumber\":\"PKG-46690\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:43.6236145Z\"}",
+          "logs": [
+            "Package PKG-46690 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.067",
+          "label": "auth: expired 2 minutes ago",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-15474",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":117,\"trackingNumber\":\"PKG-15474\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:43.7804856Z\"}",
+          "logs": [
+            "Package PKG-15474 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.068",
+          "label": "auth: expired 6 minutes ago",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The token expired at '11/23/2026 08:27:43'\""
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.069",
+          "label": "auth: not valid before +2 minutes",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-19285",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":118,\"trackingNumber\":\"PKG-19285\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:44.1025361Z\"}",
+          "logs": [
+            "Package PKG-19285 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.070",
+          "label": "auth: not valid before +10 minutes",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The token is not valid before '11/23/2026 08:43:44'\""
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.071",
+          "label": "auth: no exp claim",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The token has no expiration\""
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.072",
+          "label": "auth: only sub claim",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-68592",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":119,\"trackingNumber\":\"PKG-68592\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:44.5900639Z\"}",
+          "logs": [
+            "Package PKG-68592 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.073",
+          "label": "auth: only unique_name claim",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-61827",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":120,\"trackingNumber\":\"PKG-61827\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:44.7552815Z\"}",
+          "logs": [
+            "Package PKG-61827 registered successfully by uniq-1"
+          ]
+        },
+        {
+          "id": "A.074",
+          "label": "auth: only preferred_username claim",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-38145",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":121,\"trackingNumber\":\"PKG-38145\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:44.9130278Z\"}",
+          "logs": [
+            "Package PKG-38145 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.075",
+          "label": "auth: name and sub both",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-28295",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":122,\"trackingNumber\":\"PKG-28295\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:45.0723949Z\"}",
+          "logs": [
+            "Package PKG-28295 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.076",
+          "label": "auth: claim type URI name",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-27364",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":123,\"trackingNumber\":\"PKG-27364\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:45.2428301Z\"}",
+          "logs": [
+            "Package PKG-27364 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.077",
+          "label": "auth: alg none",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The signature is invalid\""
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.078",
+          "label": "auth: lowercase bearer scheme",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "none",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-63968",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":124,\"trackingNumber\":\"PKG-63968\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:47.598443Z\"}",
+          "logs": [
+            "Package PKG-63968 registered successfully by System"
+          ]
+        },
+        {
+          "id": "A.079",
+          "label": "auth: token in query string only",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "none",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer"
+          },
+          "body": "",
+          "logs": []
+        },
+        {
+          "id": "A.080",
+          "label": "auth: access_token in query string",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages?access_token=<token>",
+            "auth": "none",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer"
+          },
+          "body": ""
+        },
+        {
+          "id": "A.081",
+          "label": "auth: Basic scheme",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "none",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer"
+          },
+          "body": ""
+        }
+      ],
+      "startupAndLogs": [
+        "info: Microsoft.Hosting.Lifetime[14]",
+        "Now listening on: http://127.0.0.1:5099",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Application started. Press Ctrl+C to shut down.",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Hosting environment: Production",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Content root path: C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi",
+        "warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]",
+        "Failed to determine the https port for redirect.",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-95908 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-12345 registered successfully by System",
+        "warn: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Duplicate tracking number attempt",
+        "System.InvalidOperationException: Tracking number must be unique",
+        "at AiToolkitNetApi.Services.PackageService.RegisterPackageAsync(CreatePackageDto createDto, String createdBy) in C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi\\Services\\PackageService.cs:line 46",
+        "at AiToolkitNetApi.Controllers.PackagesController.RegisterPackage(CreatePackageDto createDto) in C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi\\Controllers\\PackagesController.cs:line 41",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-26941 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-１２３４５ registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-٠١٢٣٤ registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-50168 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-26844 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-92660 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-88312 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-57867 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-99884 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-77483 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-14519 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-75687 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-17705 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-79186 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-95990 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-10131 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-17084 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-94958 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-90868 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-17119 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-38338 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-58005 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-56393 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-55743 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-14247 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-87142 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-87843 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-99832 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-51940 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-25811 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-25034 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-31917 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-48888 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-26164 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-37793 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-87770 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-50948 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-86536 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-90877 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-23523 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-58247 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-96241 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-29276 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-11959 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-28522 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-10598 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-67169 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-77779 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-84217 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-67531 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-88499 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-55553 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-30251 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-42695 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-20766 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-21714 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]"
+      ]
+    },
+    {
+      "name": "B",
+      "env": {
+        "Database__ConnectionString": "InMemory",
+        "Auth__Secret": "<redacted>",
+        "Auth__Issuer": "probe-issuer",
+        "Auth__Audience": "probe-audience",
+        "Auth__RequireHttpsMetadata": "false"
+      },
+      "probes": [
+        {
+          "id": "B.001",
+          "label": "valid HS256 token, no authority",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-56075",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":1,\"trackingNumber\":\"PKG-56075\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:52.0724992Z\"}",
+          "logs": [
+            "Package PKG-56075 registered successfully by System"
+          ]
+        },
+        {
+          "id": "B.002",
+          "label": "wrong signature, no authority",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 401,
+          "headers": {
+            "content-length": "0",
+            "server": "Kestrel",
+            "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"The signature key was not found\""
+          },
+          "body": ""
+        }
+      ],
+      "startupAndLogs": [
+        "info: Microsoft.Hosting.Lifetime[14]",
+        "Now listening on: http://127.0.0.1:5099",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Application started. Press Ctrl+C to shut down.",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Hosting environment: Production",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Content root path: C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi",
+        "warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]",
+        "Failed to determine the https port for redirect.",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-56075 registered successfully by System"
+      ]
+    },
+    {
+      "name": "E",
+      "env": {
+        "Database__ConnectionString": "InMemory",
+        "Auth__Secret": "<redacted>",
+        "Auth__Issuer": "probe-issuer",
+        "Auth__Audience": "probe-audience",
+        "Auth__RequireHttpsMetadata": "false"
+      },
+      "probes": [
+        {
+          "id": "E.001",
+          "label": "HS256 with a 96-byte secret",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-47342",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":1,\"trackingNumber\":\"PKG-47342\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:56.4050706Z\"}",
+          "logs": [
+            "Package PKG-47342 registered successfully by uniq-1"
+          ]
+        },
+        {
+          "id": "E.002",
+          "label": "HS384 with a 96-byte secret",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-99183",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":2,\"trackingNumber\":\"PKG-99183\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:56.698681Z\"}",
+          "logs": [
+            "Package PKG-99183 registered successfully by uniq-1"
+          ]
+        },
+        {
+          "id": "E.003",
+          "label": "HS512 with a 96-byte secret",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-33067",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":3,\"trackingNumber\":\"PKG-33067\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:56.8799619Z\"}",
+          "logs": [
+            "Package PKG-33067 registered successfully by uniq-1"
+          ]
+        },
+        {
+          "id": "E.004",
+          "label": "name and unique_name both present",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-68374",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":4,\"trackingNumber\":\"PKG-68374\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:57.0382956Z\"}",
+          "logs": [
+            "Package PKG-68374 registered successfully by uniq-2"
+          ]
+        },
+        {
+          "id": "E.005",
+          "label": "unique_name and sub both present",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-76052",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":5,\"trackingNumber\":\"PKG-76052\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:57.1955433Z\"}",
+          "logs": [
+            "Package PKG-76052 registered successfully by uniq-3"
+          ]
+        },
+        {
+          "id": "E.006",
+          "label": "empty unique_name",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-52228",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":6,\"trackingNumber\":\"PKG-52228\",\"shipmentReference\":null,\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:33:57.3673403Z\"}",
+          "logs": [
+            "Package PKG-52228 registered successfully by"
+          ]
+        }
+      ],
+      "startupAndLogs": [
+        "info: Microsoft.Hosting.Lifetime[14]",
+        "Now listening on: http://127.0.0.1:5099",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Application started. Press Ctrl+C to shut down.",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Hosting environment: Production",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Content root path: C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi",
+        "warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]",
+        "Failed to determine the https port for redirect.",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-47342 registered successfully by uniq-1",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-99183 registered successfully by uniq-1",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-33067 registered successfully by uniq-1",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-68374 registered successfully by uniq-2",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-76052 registered successfully by uniq-3",
+        "info: Microsoft.EntityFrameworkCore.Update[30100]",
+        "Saved 1 entities to in-memory store.",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-52228 registered successfully by"
+      ]
+    },
+    {
+      "name": "C",
+      "env": {
+        "Database__ConnectionString": "InMemory",
+        "Auth__Secret": "<redacted>",
+        "Auth__Authority": "http://127.0.0.1:9",
+        "Auth__RequireHttpsMetadata": "false",
+        "ASPNETCORE_HTTPS_PORT": "5098"
+      },
+      "probes": [
+        {
+          "id": "C.001",
+          "label": "GET status over http with https port known",
+          "request": {
+            "method": "GET",
+            "path": "/api/status",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 307,
+          "headers": {
+            "content-length": "0",
+            "location": "https://127.0.0.1:5098/api/status",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "C.002",
+          "label": "POST packages over http with https port known",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "none",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 307,
+          "headers": {
+            "content-length": "0",
+            "location": "https://127.0.0.1:5098/api/packages",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "C.003",
+          "label": "GET health over http with https port known",
+          "request": {
+            "method": "GET",
+            "path": "/health",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 307,
+          "headers": {
+            "content-length": "0",
+            "location": "https://127.0.0.1:5098/health",
+            "server": "Kestrel"
+          },
+          "body": ""
+        },
+        {
+          "id": "C.004",
+          "label": "GET with X-Forwarded-Proto https",
+          "request": {
+            "method": "GET",
+            "path": "/api/status",
+            "auth": "none",
+            "headers": {
+              "x-forwarded-proto": "https"
+            }
+          },
+          "status": 307,
+          "headers": {
+            "content-length": "0",
+            "location": "https://127.0.0.1:5098/api/status",
+            "server": "Kestrel"
+          },
+          "body": ""
+        }
+      ],
+      "startupAndLogs": [
+        "info: Microsoft.Hosting.Lifetime[14]",
+        "Now listening on: http://127.0.0.1:5099",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Application started. Press Ctrl+C to shut down.",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Hosting environment: Production",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Content root path: C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi"
+      ]
+    },
+    {
+      "name": "D",
+      "env": {
+        "Database__ConnectionString": "<redacted>",
+        "Auth__Secret": "<redacted>",
+        "Auth__Issuer": "probe-issuer",
+        "Auth__Audience": "probe-audience",
+        "Auth__RequireHttpsMetadata": "false"
+      },
+      "probes": [
+        {
+          "id": "D.001",
+          "label": "health with database up",
+          "request": {
+            "method": "GET",
+            "path": "/health",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 200,
+          "headers": {
+            "cache-control": "no-store, no-cache",
+            "content-type": "text/plain",
+            "expires": "Thu, 01 Jan 1970 00:00:00 GMT",
+            "pragma": "no-cache",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "Healthy"
+        },
+        {
+          "id": "D.002",
+          "label": "register 0",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "PG 0",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-16937",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":1,\"trackingNumber\":\"PKG-16937\",\"shipmentReference\":null,\"originWarehouse\":\"PG 0\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:34:10.7709606Z\"}"
+        },
+        {
+          "id": "D.003",
+          "label": "register 1",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "PG 1",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-45345",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":2,\"trackingNumber\":\"PKG-45345\",\"shipmentReference\":null,\"originWarehouse\":\"PG 1\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:34:10.9650987Z\"}"
+        },
+        {
+          "id": "D.004",
+          "label": "register 2",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "PG 2",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-46690",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":3,\"trackingNumber\":\"PKG-46690\",\"shipmentReference\":null,\"originWarehouse\":\"PG 2\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:34:10.9781073Z\"}"
+        },
+        {
+          "id": "D.005",
+          "label": "register 3",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "PG 3",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "location": "http://127.0.0.1:5099/api/Packages/track/PKG-60824",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"id\":4,\"trackingNumber\":\"PKG-60824\",\"shipmentReference\":null,\"originWarehouse\":\"PG 3\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:34:10.9845471Z\"}"
+        },
+        {
+          "id": "D.006",
+          "label": "list default",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[{\"id\":4,\"trackingNumber\":\"PKG-60824\",\"shipmentReference\":null,\"originWarehouse\":\"PG 3\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:34:10.984547Z\"},{\"id\":3,\"trackingNumber\":\"PKG-46690\",\"shipmentReference\":null,\"originWarehouse\":\"PG 2\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:34:10.978107Z\"},{\"id\":2,\"trackingNumber\":\"PKG-45345\",\"shipmentReference\":null,\"originWarehouse\":\"PG 1\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:34:10.965098Z\"},{\"id\":1,\"trackingNumber\":\"PKG-16937\",\"shipmentReference\":null,\"originWarehouse\":\"PG 0\",\"finalDestination\":\"Berlin Hub\",\"currentStatus\":\"Created\",\"createdAt\":\"2026-11-23T08:34:10.77096Z\"}]"
+        },
+        {
+          "id": "D.007",
+          "label": "list skip=-1",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?skip=-1",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 500,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"An error occurred while retrieving packages\",\"details\":null}"
+        },
+        {
+          "id": "D.008",
+          "label": "list take=-1",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?take=-1",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 500,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"An error occurred while retrieving packages\",\"details\":null}"
+        },
+        {
+          "id": "D.009",
+          "label": "list take=0",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages?take=0",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>"
+            }
+          },
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "[]"
+        },
+        {
+          "id": "D.010",
+          "label": "track unknown number",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/track/PKG-00000",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 404,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"Package not found\",\"details\":\"No package found with tracking number: PKG-00000\"}"
+        },
+        {
+          "id": "D.burst",
+          "label": "20 concurrent registrations of the same tracking number",
+          "counts": {
+            "201": 1,
+            "409": 19
+          },
+          "sampleNon2xx": [
+            {
+              "status": 409,
+              "body": "{\"error\":\"Tracking number must be unique\",\"details\":\"Tracking number must be unique\"}"
+            },
+            {
+              "status": 409,
+              "body": "{\"error\":\"Tracking number must be unique\",\"details\":\"Tracking number must be unique\"}"
+            }
+          ]
+        },
+        {
+          "id": "D.012",
+          "label": "health with database stopped",
+          "request": {
+            "method": "GET",
+            "path": "/health",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 503,
+          "headers": {
+            "cache-control": "no-store, no-cache",
+            "content-type": "text/plain",
+            "expires": "Thu, 01 Jan 1970 00:00:00 GMT",
+            "pragma": "no-cache",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "Unhealthy"
+        },
+        {
+          "id": "D.013",
+          "label": "track with database stopped",
+          "request": {
+            "method": "GET",
+            "path": "/api/packages/track/PKG-55555",
+            "auth": "none",
+            "headers": {}
+          },
+          "status": 500,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"An error occurred while retrieving the package\",\"details\":null}"
+        },
+        {
+          "id": "D.014",
+          "label": "register with database stopped",
+          "request": {
+            "method": "POST",
+            "path": "/api/packages",
+            "auth": "bearer",
+            "headers": {
+              "authorization": "<token>",
+              "content-type": "application/json"
+            },
+            "body": {
+              "originWarehouse": "Hamburg Hub",
+              "finalDestination": "Berlin Hub"
+            }
+          },
+          "status": 500,
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "server": "Kestrel",
+            "transfer-encoding": "chunked"
+          },
+          "body": "{\"error\":\"An error occurred while registering the package\",\"details\":null}",
+          "logs": [
+            "fail: Microsoft.EntityFrameworkCore.Database.Connection[20004]",
+            "An error occurred using the connection to database 'aitoolkitdb' on server 'tcp://127.0.0.1:55432'.",
+            "fail: Microsoft.EntityFrameworkCore.Query[10100]",
+            "An exception occurred while iterating over the results of a query for context type 'AiToolkitNetApi.Data.ApplicationDbContext'.",
+            "System.InvalidOperationException: An exception has been raised that is likely due to a transient failure.",
+            "---> Npgsql.NpgsqlException (0x80004005): Failed to connect to 127.0.0.1:55432"
+          ]
+        }
+      ],
+      "startupAndLogs": [
+        "info: Microsoft.Hosting.Lifetime[14]",
+        "Now listening on: http://127.0.0.1:5099",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Application started. Press Ctrl+C to shut down.",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Hosting environment: Production",
+        "info: Microsoft.Hosting.Lifetime[0]",
+        "Content root path: C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi",
+        "warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]",
+        "Failed to determine the https port for redirect.",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (22ms) [Parameters=[], CommandType='Text', CommandTimeout='30']",
+        "SELECT 1",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (28ms) [Parameters=[@trackingNumber='?'], CommandType='Text', CommandTimeout='30']",
+        "SELECT EXISTS (",
+        "SELECT 1",
+        "FROM \"Packages\" AS p",
+        "WHERE p.\"TrackingNumber\" = @trackingNumber)",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (2ms) [Parameters=[@trackingNumber='?'], CommandType='Text', CommandTimeout='30']",
+        "SELECT EXISTS (",
+        "SELECT 1",
+        "FROM \"Packages\" AS p",
+        "WHERE p.\"TrackingNumber\" = @trackingNumber)",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (8ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?', @p2='?', @p3='?', @p4='?', @p5='?', @p6='?'], CommandType='Text', CommandTimeout='30']",
+        "INSERT INTO \"Packag",
+        "es\" (\"CreatedAt\", \"CreatedBy\", \"CurrentStatus\", \"FinalDestination\", \"OriginWarehouse\", \"ShipmentReference\", \"TrackingNumber\")",
+        "VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)",
+        "RETURNING \"Id\";",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-16937 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (4ms) [Parameters=[@trackingNumber='?'], CommandType='Text', CommandTimeout='30']",
+        "SELECT EXISTS (",
+        "SELECT 1",
+        "FROM \"Packages\" AS p",
+        "WHERE p.\"TrackingNumber\" = @trackingNumber)",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (1ms) [Parameters=[@trackingNumber='?'], CommandType='Text', CommandTimeout='30']",
+        "SELECT EXISTS (",
+        "SELECT 1",
+        "FROM \"Packages\" AS p",
+        "WH",
+        "ERE p.\"TrackingNumber\" = @trackingNumber)",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (3ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?', @p2='?', @p3='?', @p4='?', @p5='?', @p6='?'], CommandType='Text', CommandTimeout='30']",
+        "INSERT INTO \"Packages\" (\"CreatedAt\", \"CreatedBy\", \"CurrentStatus\", \"FinalDestination\", \"OriginWarehouse\", \"ShipmentReference\", \"TrackingNumber\")",
+        "VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)",
+        "RETURNING \"Id\";",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-45345 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (1ms) [Parameters=[@trackingNumber='?'], CommandType='Text', CommandTimeout='30']",
+        "SELECT EXISTS (",
+        "SELECT 1",
+        "FROM \"Packages\" AS p",
+        "WHERE p.\"TrackingNumber\" = @trackingNumber)",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (1ms) [Parameters=[@trackingNumber='?'], CommandType='Text', CommandTimeout='30']",
+        "SELECT EXISTS (",
+        "SELECT 1",
+        "FROM \"Packages\" AS p",
+        "WHERE p.\"TrackingNumber\" = @trackingNumber)",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (1ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?', @p2='?', @p3='?', @p4='?', @p5='?', @p6='?'], CommandType='Text', CommandTimeout='30']",
+        "INSERT INTO \"Packages\" (\"CreatedAt\", \"CreatedBy\", \"CurrentStatus\", \"FinalDestination\", \"OriginWarehouse\", \"ShipmentReference\", \"TrackingNumber\")",
+        "VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)",
+        "RETURNING \"Id\";",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-46690 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (2ms) [Parameters=[@trackingNumber='?'], CommandType='Text', CommandTimeout='30']",
+        "SELECT EXISTS (",
+        "SELECT 1",
+        "FROM \"Packages\" AS p",
+        "WHERE p.\"TrackingNumber\" = @trackingNumber)",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (1ms) [Parameters=[@trackingNumber='?'], CommandType='Text', CommandTimeout='30']",
+        "SELECT EXISTS (",
+        "SELECT 1",
+        "FROM \"Packages\" AS p",
+        "WHERE p.\"TrackingNumber\" = @trackingNumber)",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (2ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?', @p2='?', @p3='?', @p4='?', @p5='?', @p6='?'], CommandType='Text', CommandTimeout='30']",
+        "INSERT INTO \"Packages\" (\"CreatedAt\", \"CreatedBy\", \"CurrentStatus\", \"FinalDestination\", \"OriginWarehouse\", \"ShipmentReference\", \"TrackingNumber\")",
+        "VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)",
+        "RETURNING \"Id\";",
+        "info: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Package PKG-60824 registered successfully by System",
+        "info: Microsoft.EntityFrameworkCore.Database.Command[20101]",
+        "Executed DbCommand (5ms) [Parameters=[@p1='?' (DbType = Int32), @p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']",
+        "SELECT p.\"Id\", p.\"CreatedAt\", p.\"CreatedBy\", p.\"CurrentStatus\", p.\"FinalDestination\", p.\"OriginWarehouse\", p.\"ShipmentReference\", p.\"TrackingNumber\"",
+        "FROM \"Packages\" AS p",
+        "ORDER BY p.\"CreatedAt\" DESC",
+        "LIMIT @p1 OFFSET @p",
+        "fail: Microsoft.EntityFrameworkCore.Database.Command[20102]",
+        "Failed executing DbCommand (9ms) [Parameters=[@p1='?' (DbType = Int32), @p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']",
+        "SELECT p.\"Id\", p.\"CreatedAt\", p.\"CreatedBy\", p.\"CurrentStatus\", p.\"FinalDestination\", p.\"OriginWarehouse\", p.\"ShipmentReference\", p.\"TrackingNumber\"",
+        "FROM \"Packages\" AS p",
+        "ORDER BY p.\"CreatedAt\" DESC",
+        "LIMIT @p1 OFFSET @p",
+        "fail: Microsoft.EntityFrameworkCore.Query[10100]",
+        "An exception occurred while iterating over the results of a query for context type 'AiToolkitNetApi.Data.ApplicationDbContext'.",
+        "Npgsql.PostgresException (0x80004005): 2201X: OFFSET must not be negative",
+        "at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)",
+        "at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)",
+        "at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()",
+        "Exception data:",
+        "Severity: ERROR",
+        "SqlState: 2201X",
+        "MessageText: OFFSET must not be negative",
+        "File: nodeLimit.c",
+        "Line: 372",
+        "Routine: recompute_limits",
+        "Npgsql.PostgresException (0x80004005): 2201X: OFFSET must not be negative",
+        "at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)",
+        "at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)",
+        "at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()",
+        "Exception data:",
+        "Severity: ERROR",
+        "SqlState: 2201X",
+        "MessageText: OFFSET must not be negative",
+        "File: nodeLimit.c",
+        "Line: 372",
+        "Routine: recompute_limits",
+        "fail: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Error retrieving packages",
+        "Npgsql.PostgresException (0x80004005): 2201X: OFFSET must not be negative",
+        "at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoa",
+        "dingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)",
+        "at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCo",
+        "re.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)",
+        "at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()",
+        "at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)",
+        "at AiToolkitNetApi.Repositories.PackageRepository.GetAllAsync(Int32 skip, Int32 take) in C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi\\Repositories\\PackageRepository.cs:line 52",
+        "at AiToolkitNetApi.Services.PackageService.GetAllPackagesAsync(Int32 skip, Int32 take) in C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi\\Services\\PackageService.cs:line 82",
+        "at AiToolkitNetApi.Controllers.PackagesController.GetAllPackages(Int32 skip, Int32 take) in C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi\\Controllers\\PackagesController.cs:line 160",
+        "Exception data:",
+        "Severity: ERROR",
+        "SqlState: 2201X",
+        "MessageText: OFFSET must not be negative",
+        "File: nodeLimit.c",
+        "Line: 372",
+        "Routine: recompute_limits",
+        "fail: Microsoft.EntityFrameworkCore.Database.Command[20102]",
+        "Failed executing DbCommand (2ms) [Parameters=[@p1='?' (DbType = Int32), @p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']",
+        "SELECT p.\"Id\", p.\"CreatedAt\", p.\"CreatedBy\", p.\"CurrentStatus\", p.\"FinalDestination\", p.\"OriginWarehouse\", p.\"ShipmentReference\", p.\"TrackingNumber\"",
+        "FROM \"Packages\" AS p",
+        "ORDER BY p.\"CreatedAt\" DESC",
+        "LIMIT @p1 OFFSET @p",
+        "fail: Microsoft.EntityFrameworkCore.Query[10100]",
+        "An exception occurred while iterating over the results of a query for context type 'AiToolkitNetApi.Data.ApplicationDbContext'.",
+        "Npgsql.PostgresException (0x80004005): 2201W: LIMIT must not be negative",
+        "at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)",
+        "at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)",
+        "at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()",
+        "Exception data:",
+        "Severity: ERROR",
+        "SqlState: 2201W",
+        "MessageText: LIMIT must not be negative",
+        "File: nodeLimit.c",
+        "Line: 398",
+        "Routine: recompute_limits",
+        "Npgsql.PostgresException (0x80004005): 2201W: LIMIT must not be negative",
+        "at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)",
+        "at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.Initial",
+        "izeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)",
+        "at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()",
+        "Exception data:",
+        "Severity: ERROR",
+        "SqlState: 2201W",
+        "MessageText: LIMIT must not be negative",
+        "File: nodeLimit.c",
+        "Line: 398",
+        "Routine: recompute_limits",
+        "fail: AiToolkitNetApi.Controllers.PackagesController[0]",
+        "Error retrieving packages",
+        "Npgsql.PostgresException (0x80004005): 2201W: LIMIT must not be negative",
+        "at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)",
+        "at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)",
+        "at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()",
+        "at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)",
+        "at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)",
+        "at AiToolkitNetApi.Repositories.PackageRepository.GetAllAsync(Int32 skip, Int32 take) in C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi\\Repositories\\PackageRepository.cs:line 52",
+        "at AiToolkitNetApi.Services.PackageService.GetAllPackagesAsync(Int32 skip, Int32 take) in C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi\\Services\\PackageService.cs:line 82",
+        "at AiToolkitNetApi.Controllers.PackagesController.GetAllPackages(Int32 skip, Int32 take) in C:\\Users\\EduardoSandoval\\AppData\\Local\\Temp\\tmp.FZGxdWHNrn\\source\\AiToolkitNetApi\\Controllers\\PackagesController.cs:line 160",
+        "Exception data:",
+        "Severity: ERROR",
+        "SqlState: 2201W",
+        "MessageText: LIMIT must not be negative",
+        "File: nodeLimit.c",
+        "Line: 398",
+        "Routine: recompute_limits"
+      ]
+    }
+  ]
+}
