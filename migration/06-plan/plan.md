@@ -26,7 +26,7 @@ Status: approved by the human on 2026-11-23.
 | T-011 | JWT decoder, claim rules and creator name | software-developer | 2 | T-006 | false | done |
 | T-012 | Create DTO rules and package service | software-developer | 4 | T-006, T-008 | false | done |
 | T-013 | Packages controller | software-developer | 5 | T-010, T-011, T-012 | false | done |
-| T-014 | Status, ping and health endpoints | software-developer | 3 | T-007, T-010 | false | todo |
+| T-014 | Status, ping and health endpoints | software-developer | 3 | T-007, T-010 | false | done |
 | T-015 | Framework error advice and integer-id route | software-developer | 6 | T-013, T-014 | false | todo |
 | T-016 | Security filter chain and access rules | software-developer | 6 | T-011, T-013, T-014 | false | todo |
 | T-017 | HTTPS redirect and local anonymous mode | software-developer | 7 | T-016 | false | todo |
