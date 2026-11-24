@@ -77,9 +77,10 @@ class PackagesControllerIT {
   @Test
   @DisplayName("RegisterPackage_WithInvalidTrackingNumberFormat_ReturnsBadRequest")
   void refusesAnInvalidTrackingNumberFormat() {
-    // The .NET test also asserts a non-empty body. The validation problem body is built in T-015,
-    // which adds that assertion here.
-    assertThat(post(body("INVALID123", "Hamburg Hub", "Berlin Hub"))).hasStatus(400);
+    assertThat(post(body("INVALID123", "Hamburg Hub", "Berlin Hub")))
+        .hasStatus(400)
+        .bodyText()
+        .isNotEmpty();
   }
 
   @Test

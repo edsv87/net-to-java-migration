@@ -10,6 +10,7 @@ import com.example.aitoolkit.config.WebConfiguration;
 import com.example.aitoolkit.service.PackageService;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.random.RandomGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,6 +41,9 @@ class JsonAndRoutingTest {
       """;
 
   private final MockMvcTester mvc;
+
+  // The advice that renders framework errors needs a random source for the trace id.
+  @MockitoBean private RandomGenerator random;
 
   @MockitoBean private PackageService service;
 

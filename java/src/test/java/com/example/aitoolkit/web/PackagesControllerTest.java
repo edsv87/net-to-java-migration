@@ -14,9 +14,11 @@ import ch.qos.logback.core.read.ListAppender;
 import com.example.aitoolkit.config.JsonConfiguration;
 import com.example.aitoolkit.config.WebConfiguration;
 import com.example.aitoolkit.service.PackageService;
+import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +27,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,6 +76,9 @@ class PackagesControllerTest {
       "{\"originWarehouse\":\"Hamburg Hub\",\"finalDestination\":\"Berlin\"}";
 
   private final MockMvcTester mvc;
+
+  // The advice that renders framework errors needs a random source for the trace id.
+  @MockitoBean private RandomGenerator random;
 
   @MockitoBean private PackageService service;
 
@@ -329,6 +335,49 @@ class PackagesControllerTest {
         .hasStatus(404)
         .bodyText()
         .isEqualTo(errorJson("Package not found", "No package found with ID: " + id));
+  }
+
+  @ParameterizedTest(name = "id segment \"{0}\" is not an integer")
+  @ValueSource(
+      strings = {
+        "abc",
+        "1.5",
+        "99999999999",
+        "2147483648",
+        "-2147483649",
+        "1e3",
+        "0x10",
+        "track",
+        "-",
+        "+",
+        "%EF%BC%91",
+        "%D9%A1"
+      })
+  void answers404WithAnEmptyBodyForAnIdThatIsNotAnInteger(String segment) {
+    assertThat(mvc.get().uri(URI.create("/api/Packages/" + segment)))
+        .hasStatus(404)
+        .body()
+        .isEmpty();
+
+    verifyNoInteractions(service);
+  }
+
+  @ParameterizedTest(name = "id segment \"{0}\" reads as {1}")
+  @CsvSource({
+    "2147483647, 2147483647",
+    "-2147483648, -2147483648",
+    "-1, -1",
+    "0, 0",
+    "007, 7",
+    "+5, 5",
+    "%207%20, 7"
+  })
+  void readsTheIdTheWayDotNetParsesAnInteger(String segment, int id) {
+    when(service.findById(id)).thenReturn(Optional.of(STORED));
+
+    assertThat(mvc.get().uri(URI.create("/api/Packages/" + segment))).hasStatusOk();
+
+    verify(service).findById(id);
   }
 
   @Test

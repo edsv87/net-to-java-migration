@@ -5,6 +5,8 @@ import com.example.aitoolkit.service.PackageService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -29,6 +31,8 @@ class PackagesController {
 
   private static final Logger LOG = LoggerFactory.getLogger(PackagesController.class);
   private static final int MAX_TAKE = 100;
+  private static final Pattern INTEGER_SEGMENT =
+      Pattern.compile("[\\t-\\r ]*[+-]?[0-9]+[\\t-\\r ]*");
 
   private final PackageService packages;
 
@@ -81,15 +85,20 @@ class PackagesController {
   }
 
   @GetMapping("/{id}")
-  ResponseEntity<?> getById(@PathVariable int id) {
+  ResponseEntity<?> getById(@PathVariable String id) {
+    OptionalInt parsed = parseId(id);
+    if (parsed.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+    int packageId = parsed.getAsInt();
     try {
-      Optional<PackageResponseDto> found = packages.findById(id);
+      Optional<PackageResponseDto> found = packages.findById(packageId);
       if (found.isEmpty()) {
-        return notFound("No package found with ID: " + id);
+        return notFound("No package found with ID: " + packageId);
       }
       return ResponseEntity.ok(found.get());
     } catch (Exception e) {
-      LOG.error("Error retrieving package {}", id, e);
+      LOG.error("Error retrieving package {}", packageId, e);
       return error(
           HttpStatus.INTERNAL_SERVER_ERROR, "An error occurred while retrieving the package");
     }
@@ -103,6 +112,22 @@ class PackagesController {
     } catch (Exception e) {
       LOG.error("Error retrieving packages", e);
       return error(HttpStatus.INTERNAL_SERVER_ERROR, "An error occurred while retrieving packages");
+    }
+  }
+
+  /**
+   * The route of the .NET action is {@code {id:int}}: a segment that does not parse as a 32-bit
+   * integer (as {@code int.TryParse} with {@code NumberStyles.Integer} reads it) does not reach the
+   * action, and the framework answers 404 with an empty body (A-04).
+   */
+  private static OptionalInt parseId(String segment) {
+    if (!INTEGER_SEGMENT.matcher(segment).matches()) {
+      return OptionalInt.empty();
+    }
+    try {
+      return OptionalInt.of(Integer.parseInt(segment.strip()));
+    } catch (NumberFormatException e) {
+      return OptionalInt.empty();
     }
   }
 

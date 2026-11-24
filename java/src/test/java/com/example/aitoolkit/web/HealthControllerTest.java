@@ -12,6 +12,7 @@ import com.example.aitoolkit.config.WebConfiguration;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.random.RandomGenerator;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +33,9 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class HealthControllerTest {
 
   private final MockMvcTester mvc;
+
+  // The advice that renders framework errors needs a random source for the trace id.
+  @MockitoBean private RandomGenerator random;
 
   @MockitoBean private DataSource dataSource;
   @MockitoBean private Connection connection;

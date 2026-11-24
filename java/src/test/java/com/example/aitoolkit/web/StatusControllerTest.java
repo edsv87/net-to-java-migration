@@ -7,6 +7,7 @@ import com.example.aitoolkit.config.WebConfiguration;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.random.RandomGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -16,6 +17,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** F-005 and F-006 (RR-10): the bodies of the status and ping endpoints. */
@@ -32,6 +34,9 @@ class StatusControllerTest {
   }
 
   private final MockMvcTester mvc;
+
+  // The advice that renders framework errors needs a random source for the trace id.
+  @MockitoBean private RandomGenerator random;
 
   @Autowired
   StatusControllerTest(MockMvcTester mvc) {
