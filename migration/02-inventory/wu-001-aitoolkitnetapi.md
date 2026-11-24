@@ -71,6 +71,7 @@ F-008, F-009, F-010, F-011, F-013, F-014, F-016.
 - Q4 (quirk): uniqueness is a check-then-insert with a shared non-thread-safe random generator (`PackageService.cs:14`). Two concurrent requests can pass the check; the unique index (PostgreSQL) then fails the insert and the caller gets `500` rather than `409` (`inferred`). With the in-memory store there is no unique index (F-013).
 - Q5: the `Location` header path casing comes from route generation (`inferred`: `/api/Packages/track/<number>`). See Q-010.
 - Q6: `PackageRepository.UpdateAsync` exists but nothing calls it (dead code, see completeness check).
+- Q7 (quirk): the service check `^PKG-\d{5}$` with `IsMatch` accepts a final newline, because `$` also matches before it (`PackageService.cs:15,30`), while the DTO rule requires a full match and rejects it. The difference cannot be seen through HTTP. Ported as is in T-012.
 
 ### F-002: Track a package by tracking number
 - **Type:** api

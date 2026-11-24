@@ -35,6 +35,12 @@
       <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 
+    <!-- Bean Validation for the create-package rules (F-010). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
     <!-- Persistence (ADR-003): Spring Data JPA with Hibernate. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

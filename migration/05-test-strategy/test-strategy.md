@@ -156,6 +156,7 @@ The approved ADRs contained statements that the evidence contradicted or complet
 | F-008 | A token without `iss`, without `aud`, or signed with an unexpected `typ` header was not probed; real identity-provider flow (metadata, key rotation) cannot be tested without a provider | observed in T-005: missing `iss` or `aud` gives `401` (cases `A.083`, `A.084`); short secrets rejected (`F.001`, `G.001`, `G.002`), key-size boundary decided by the human on 2026-11-23 (HS256: 32 bytes; HS384 48 and HS512 64 inferred, pinned by T-011 tests); provider flow stays untested until Q-003 provides one | partly resolved 2026-11-23 |
 | F-007 | Unhealthy response was observed only with PostgreSQL stopped | PostgreSQL stop case in the Java integration test | n/a |
 | F-001 | Concurrent duplicate counts are non-deterministic | property assertions | n/a |
+| F-001, F-010 | Decimal digits outside the Basic Multilingual Plane (for example U+1D7CE) in a tracking number were not probed. Java `\p{Nd}` works on code points and accepts them; .NET `\d` works on UTF-16 characters and (`inferred`) rejects them. See Q-018 | none; T-012 follows the approved pattern text (A-07) | open |
 | Infrastructure | no behavioural parity target | static validation and smoke test | n/a |
 
 ## 13. Open questions
@@ -166,3 +167,4 @@ The approved ADRs contained statements that the evidence contradicted or complet
 | Q-015 | Approve architecture amendments A-01 to A-08 | stage 06 plan | resolved: approved (human, 2026-11-23) | human |
 | Q-016 | Approve deviations D-1 to D-6 | stage 06 and 07 | resolved: approved (human, 2026-11-23) | human |
 | Q-017 | Preserve the quirk that non-ASCII decimal digits are valid in tracking numbers (A-07)? Preserving follows the behaviour-preservation guardrail | F-001 | resolved: preserve (human, 2026-11-23) | human |
+| Q-018 | Should a tracking number with decimal digits outside the Basic Multilingual Plane (for example `PKG-` followed by five U+1D7CE) be rejected, as .NET (`inferred`) does? Today Java accepts it. Proposed default: leave it (extremely unlikely input) unless a reference run with that case shows .NET rejects it, then restrict the pattern to the BMP. Needs a run of the .NET app, which the human must allow | F-001, F-010 | leave as is | human |
