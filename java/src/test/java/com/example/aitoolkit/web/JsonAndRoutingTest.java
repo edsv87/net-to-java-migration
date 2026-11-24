@@ -1,9 +1,16 @@
 package com.example.aitoolkit.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.when;
 
 import com.example.aitoolkit.config.JsonConfiguration;
 import com.example.aitoolkit.config.WebConfiguration;
+import com.example.aitoolkit.service.PackageService;
+import java.time.Instant;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -12,27 +19,56 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /**
- * The routing and JSON behaviour of the .NET service through the real MVC stack (RR-03, RR-05,
- * RR-07). The controller is a test-only stand-in for the packages controller.
+ * The routing and JSON behaviour of the .NET service through the real MVC stack and the real
+ * packages controller (RR-03, RR-05, RR-07); the service is a mock.
  */
-@WebMvcTest(JsonRoutingTestController.class)
+@WebMvcTest(PackagesController.class)
 @Import({JsonConfiguration.class, WebConfiguration.class})
 class JsonAndRoutingTest {
 
+  private static final Instant CREATED_AT = Instant.parse("2026-11-23T08:19:28.4887408Z");
+
   private static final String CREATED_BODY =
       """
-      {"originWarehouse":"Hub A","finalDestination":"Hub B","shipmentReference":null,\
+      {"id":1,"trackingNumber":"PKG-12345","shipmentReference":null,"originWarehouse":"Hub A",\
+      "finalDestination":"Hub B","currentStatus":"Created",\
       "createdAt":"2026-11-23T08:19:28.4887408Z"}\
       """;
 
   private final MockMvcTester mvc;
 
+  @MockitoBean private PackageService service;
+
   @Autowired
   JsonAndRoutingTest(MockMvcTester mvc) {
     this.mvc = mvc;
+  }
+
+  @BeforeEach
+  void stubTheService() {
+    when(service.findById(anyInt()))
+        .thenAnswer(call -> {
+          int id = call.getArgument(0);
+          return Optional.of(
+              new PackageResponseDto(
+                  id, "PKG-12345", null, "Hub " + id, "Hub B", "Created", CREATED_AT));
+        });
+    when(service.register(any(), any()))
+        .thenAnswer(call -> {
+          CreatePackageDto dto = call.getArgument(0);
+          return new PackageResponseDto(
+              1,
+              "PKG-12345",
+              dto.shipmentReference(),
+              dto.originWarehouse(),
+              dto.finalDestination(),
+              "Created",
+              CREATED_AT);
+        });
   }
 
   @ParameterizedTest(name = "GET {0} reaches the action")
@@ -66,7 +102,7 @@ class JsonAndRoutingTest {
                 .uri("/api/Packages/")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"originWarehouse\":\"Hub A\",\"finalDestination\":\"Hub B\"}"))
-        .hasStatusOk();
+        .hasStatus(201);
   }
 
   @ParameterizedTest(name = "input {0}")
@@ -79,7 +115,7 @@ class JsonAndRoutingTest {
   void readsPropertyNamesInAnyCasingAndWritesCamelCase(String json) {
     assertThat(
             mvc.post().uri("/api/Packages").contentType(MediaType.APPLICATION_JSON).content(json))
-        .hasStatusOk()
+        .hasStatus(201)
         .bodyText()
         .isEqualTo(CREATED_BODY);
   }
@@ -92,7 +128,7 @@ class JsonAndRoutingTest {
 
     assertThat(
             mvc.post().uri("/api/Packages").contentType(MediaType.APPLICATION_JSON).content(json))
-        .hasStatusOk()
+        .hasStatus(201)
         .bodyText()
         .isEqualTo(CREATED_BODY);
   }

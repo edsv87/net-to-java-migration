@@ -34,7 +34,7 @@ Failures raised by the framework look like ASP.NET's: problem-details body for v
 
 ## Definition of done
 - [ ] Slice tests, one per observation: missing, empty, whitespace and null origin; invalid and lowercase tracking number; 201-character origin; 101-character shipment reference; malformed JSON; empty body; wrong field type; `415`; `skip=abc`; unknown path; `405` with `Allow: GET, POST` on `/api/packages`; ids `abc`, `1.5`, `99999999999` (empty `404`) and `-1` (error body `404`)
-- [ ] The three ported statuses for bad input from `PackageRegistrationTests` still pass
+- [ ] The three ported statuses for bad input from `PackageRegistrationTests` still pass, and `PackagesControllerIT.refusesAnInvalidTrackingNumberFormat` asserts a non-empty body again (the .NET test does; T-013 left it out because the body is built here)
 - [ ] Each difference from .NET text is listed in `deviations.md` (D-1, D-3)
 - [ ] Formatter check passes (`./mvnw spotless:check` in `java/`)
 - [ ] `./mvnw verify` is green (unit, slice and integration tests)
