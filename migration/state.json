@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "currentStage": "02",
-  "updatedAt": "2026-12-01T14:55:58.659+01:00",
-  "note": "Stage 01 discovery complete; Stage 02 feature inventory is next.",
+  "currentStage": "04",
+  "updatedAt": "2026-12-01T14:59:01.701+01:00",
+  "note": "Stage 02 feature inventory complete; Stage 03 is skipped and Stage 04 architecture is next.",
   "stages": [
     {
       "id": "00",
@@ -14,7 +14,7 @@
     },
     {
       "id": "02",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "03",
