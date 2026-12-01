@@ -14,8 +14,12 @@
     "packaging": "jar"
   },
   "architecture": {
-    "mode": "mirror",
-    "constraints": []
+    "mode": "custom",
+    "constraints": [
+      "Target infrastructure will be deployed in Azure cloud.",
+      "Architecture stage must choose SQL or NoSQL database based on source behaviour and fit.",
+      "No service split or other architecture change was requested during intake."
+    ]
   },
   "pipeline": {
     "skipStages": [
@@ -50,6 +54,9 @@
   "infra": {
     "iac": "terraform",
     "containers": "docker",
-    "ci": "github-actions"
+    "ci": "azure-devops-pipelines",
+    "targetPlatform": "azure",
+    "dataStores": "to-be-selected-during-architecture-sql-or-nosql",
+    "environments": "unknown"
   }
 }

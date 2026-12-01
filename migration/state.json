@@ -1,12 +1,12 @@
 {
   "version": 1,
   "currentStage": "00",
-  "updatedAt": null,
-  "note": "Scaffolded",
+  "updatedAt": "2026-12-01T14:49:27.606+01:00",
+  "note": "Stage 00 intake recorded and awaiting human approval.",
   "stages": [
     {
       "id": "00",
-      "status": "pending"
+      "status": "awaiting-approval"
     },
     {
       "id": "01",
