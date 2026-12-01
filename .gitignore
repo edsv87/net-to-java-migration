@@ -26,6 +26,7 @@ nupkg/
 *.sln.docstates
 
 # Build results
+java/target/
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/

@@ -8,7 +8,7 @@ Execution mode: sequential (see `config.json`).
 ## Task index
 | ID | Title | Owner | Wave | Depends on | Parallel | Status |
 |---|---|---|---|---|---|---|
-| T-001 | Create Maven Spring Boot foundation | software-developer | 0 | - | false | todo |
+| T-001 | Create Maven Spring Boot foundation | software-developer | 0 | - | false | done |
 | T-002 | Establish Java test harness | qa-engineer | 1 | T-001 | false | todo |
 | T-003 | Implement runtime configuration and security baseline | software-developer | 1 | T-001 | false | todo |
 | T-004 | Implement PostgreSQL persistence baseline | software-developer | 2 | T-001, T-002 | false | todo |
