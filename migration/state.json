@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "currentStage": "00",
-  "updatedAt": "2026-12-01T14:49:27.606+01:00",
-  "note": "Stage 00 intake recorded and awaiting human approval.",
+  "currentStage": "02",
+  "updatedAt": "2026-12-01T14:55:58.659+01:00",
+  "note": "Stage 01 discovery complete; Stage 02 feature inventory is next.",
   "stages": [
     {
       "id": "00",
-      "status": "awaiting-approval"
+      "status": "done"
     },
     {
       "id": "01",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "02",
