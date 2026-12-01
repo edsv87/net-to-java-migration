@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "currentStage": "04",
-  "updatedAt": "2026-12-01T14:59:01.701+01:00",
-  "note": "Stage 02 feature inventory complete; Stage 03 is skipped and Stage 04 architecture is next.",
+  "currentStage": "05",
+  "updatedAt": "2026-12-01T15:13:48.322+01:00",
+  "note": "Stage 04 target architecture approved by human; Stage 05 test and parity strategy is next.",
   "stages": [
     {
       "id": "00",
@@ -22,7 +22,7 @@
     },
     {
       "id": "04",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "05",
